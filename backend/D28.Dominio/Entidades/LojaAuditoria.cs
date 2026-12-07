@@ -67,13 +67,13 @@ public sealed class ConfiguracaoLoja : RaizAgregado
 
     private ConfiguracaoLoja()
     {
-        NomeLoja = "D28 Atacado";
+        NomeLoja = "DZ8 Atacado";
         ProvedorPagamentoAtivo = "NaoConfigurado";
     }
 
     public static ConfiguracaoLoja CriarPadrao() => new()
     {
-        NomeLoja = "D28 Atacado",
+        NomeLoja = "DZ8 Atacado",
         PedidoMinimoAtacado = Pedido.ValorMinimoAtacadoPadrao,
         ExigirAprovacaoClienteParaPrecos = true,
         PermitirCadastroPf = true,

@@ -106,9 +106,9 @@ public static class ConfiguracaoApi
         {
             opcoes.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "D28 Atacado — API",
+                Title = "DZ8 Atacado — API",
                 Version = "v1",
-                Description = "API REST oficial da plataforma de comércio eletrônico atacadista D28 Atacado."
+                Description = "API REST oficial da plataforma de comércio eletrônico atacadista DZ8 Atacado."
             });
 
             var esquemaJwt = new OpenApiSecurityScheme

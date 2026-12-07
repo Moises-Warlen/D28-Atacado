@@ -28,7 +28,7 @@ export function PainelAdminPagina() {
 
   return (
     <section>
-      <span className="etiqueta-secao">GESTÃO COMERCIAL • D28 ATACADO</span>
+      <span className="etiqueta-secao">GESTÃO COMERCIAL • DZ8 ATACADO</span>
       <h1 style={{ fontFamily: 'var(--fonte-titulo)', fontSize: '42px', fontWeight: 900, textTransform: 'uppercase', margin: '8px 0 6px' }}>
         Dashboard Executivo
       </h1>

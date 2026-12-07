@@ -91,7 +91,7 @@ export function AdminConfiguracoesPagina() {
     <section>
       <span className="etiqueta-secao">GESTÃO COMERCIAL</span>
       <h1 style={{ fontFamily: 'var(--fonte-titulo)', fontSize: '38px', fontWeight: 900, textTransform: 'uppercase', margin: '6px 0 18px' }}>
-        Configurações e Frete D28
+        Configurações e Frete DZ8
       </h1>
 
       {erro && <div className="alerta-erro">{erro}</div>}

@@ -74,7 +74,7 @@ export function EntrarPagina() {
   return (
     <div className="conteiner secao-loja">
       <div className="formulario-caixa">
-        <span className="etiqueta-secao">ACESSO ATACADO D28</span>
+        <span className="etiqueta-secao">ACESSO ATACADO DZ8</span>
         <h1>{aba === 'login' ? 'Entrar na sua conta' : 'Recuperar senha'}</h1>
 
         <div className="filtros-chips" style={{ marginBottom: '20px' }}>
@@ -114,7 +114,7 @@ export function EntrarPagina() {
             </button>
 
             <p style={{ fontSize: '13px', color: 'var(--cor-cinza-600)', margin: '8px 0 0' }}>
-              Ainda não tem cadastro na D28 Atacado?{' '}
+              Ainda não tem cadastro na DZ8 Atacado?{' '}
               <Link to="/cadastro" className="link-sublinhado">
                 Solicitar cadastro agora
               </Link>

@@ -157,7 +157,7 @@ export function CheckoutPagina() {
       <div className="secao-cabecalho">
         <div>
           <span className="etiqueta-secao">FINALIZAÇÃO SEGURA ATACADO</span>
-          <h1>CHECKOUT D28</h1>
+          <h1>CHECKOUT DZ8</h1>
         </div>
         <Link to="/sacola" className="link-sublinhado">
           Voltar para a sacola

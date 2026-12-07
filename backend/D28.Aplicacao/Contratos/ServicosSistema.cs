@@ -8,4 +8,5 @@ public interface IServicoDataHora
 public interface IServicoSaudeBanco
 {
     Task<bool> BancoAcessivelAsync(CancellationToken cancellationToken = default);
+    Task<bool> PossuiAdminAtivoAsync(CancellationToken cancellationToken = default);
 }

@@ -68,7 +68,7 @@ export function SacolaPagina() {
     <div className="conteiner secao-loja">
       <div className="secao-cabecalho">
         <div>
-          <span className="etiqueta-secao">SACOLA ATACADO D28</span>
+          <span className="etiqueta-secao">SACOLA ATACADO DZ8</span>
           <h1>MINHA SACOLA</h1>
         </div>
         <Link to="/catalogo" className="link-sublinhado">
@@ -100,7 +100,7 @@ export function SacolaPagina() {
       ) : !carrinho || carrinho.itens.length === 0 ? (
         <div className="estado-vazio">
           <ShoppingBag size={36} style={{ margin: '0 auto 12px' }} />
-          <p>Sua sacola está vazia. Explore o catálogo D28 e monte seu pedido de atacado.</p>
+          <p>Sua sacola está vazia. Explore o catálogo DZ8 e monte seu pedido de atacado.</p>
           <Link to="/catalogo" className="botao-escuro">
             EXPLORAR CATÁLOGO
           </Link>

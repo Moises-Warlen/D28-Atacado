@@ -89,10 +89,10 @@ export function CadastroPagina() {
   return (
     <div className="conteiner secao-loja">
       <div className="formulario-caixa" style={{ maxWidth: '680px' }}>
-        <span className="etiqueta-secao">CADASTRO ATACADO D28</span>
+        <span className="etiqueta-secao">CADASTRO ATACADO DZ8</span>
         <h1>Solicitar acesso atacado</h1>
         <p style={{ color: 'var(--cor-cinza-600)', fontSize: '13px', marginBottom: '20px' }}>
-          Após o envio, seu cadastro entrará em análise pela equipe D28. Assim que aprovado, os
+          Após o envio, seu cadastro entrará em análise pela equipe DZ8. Assim que aprovado, os
           preços de atacado e a finalização de pedidos serão liberados automaticamente.
         </p>
 
@@ -225,7 +225,7 @@ export function CadastroPagina() {
               <Link to="/privacidade" className="link-sublinhado">
                 Política de Privacidade (LGPD)
               </Link>{' '}
-              da D28 Atacado.
+              da DZ8 Atacado.
             </span>
           </label>
 

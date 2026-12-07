@@ -108,8 +108,8 @@ export function ProdutoDetalhePagina() {
               <img src={imagemAtiva} alt={produto.nome} />
             ) : (
               <div className="cartao-produto-placeholder" style={{ minHeight: '420px' }}>
-                <img src={logoOficial} alt="D28 Atacado" />
-                <span>{produto.categoriaNome ?? 'D28 ATACADO'}</span>
+                <img src={logoOficial} alt="DZ8 Atacado" />
+                <span>{produto.categoriaNome ?? 'DZ8 ATACADO'}</span>
               </div>
             )}
           </div>
@@ -151,7 +151,7 @@ export function ProdutoDetalhePagina() {
                 <div>
                   <strong>Preços exclusivos para clientes aprovados no atacado</strong>
                   <p>
-                    Faça login com sua conta aprovada ou solicite seu cadastro atacado D28 para
+                    Faça login com sua conta aprovada ou solicite seu cadastro atacado DZ8 para
                     visualizar valores e montar seu pedido.
                   </p>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '12px' }}>

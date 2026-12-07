@@ -63,9 +63,9 @@ export function LayoutAdmin() {
       >
         <div className="formulario-caixa" style={{ width: '100%', maxWidth: '440px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '18px' }}>
-            <LogoD28 fundo="claro" alt="Logo D28 Atacado — Painel Administrativo" />
+            <LogoD28 fundo="claro" alt="Logo DZ8 Atacado — Painel Administrativo" />
           </div>
-          <span className="etiqueta-secao">ACESSO RESTRITO • GESTÃO D28</span>
+          <span className="etiqueta-secao">ACESSO RESTRITO • GESTÃO DZ8</span>
           <h1 style={{ fontSize: '34px' }}>Painel Administrativo</h1>
 
           {erro && <div className="alerta-erro">{erro}</div>}
@@ -98,7 +98,7 @@ export function LayoutAdmin() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div>
-          <LogoD28 fundo="escuro" alt="D28 Atacado — Administração" />
+          <LogoD28 fundo="escuro" alt="DZ8 Atacado — Administração" />
           <p style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#a3a3a3', marginTop: '12px' }}>
             {usuario.nomeCompleto} • {usuario.perfil}
           </p>

@@ -111,6 +111,16 @@ public sealed class UsuarioAdministrativo : RaizAgregado
         MarcarComoAtualizado();
     }
 
+    public void AtualizarSenhaHash(string novaSenhaHash)
+    {
+        if (string.IsNullOrWhiteSpace(novaSenhaHash))
+            throw new ExcecaoValidacaoDominio("Senha hash obrigatória.");
+
+        SenhaHash = novaSenhaHash;
+        Ativo = true;
+        MarcarComoAtualizado();
+    }
+
     public void AlterarPerfil(Guid perfilAcessoId, PerfilAdministrativo novoPerfil)
     {
         if (perfilAcessoId == Guid.Empty)

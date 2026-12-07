@@ -66,7 +66,7 @@ export function LayoutLoja() {
               <Menu size={22} />
             </button>
 
-            <Link to="/" className="logo-marca" aria-label="Página inicial D28 Atacado">
+            <Link to="/" className="logo-marca" aria-label="Página inicial DZ8 Atacado">
               <LogoD28 fundo="claro" />
             </Link>
           </div>

@@ -5,7 +5,7 @@ interface LogoD28Props {
   alt?: string;
 }
 
-export function LogoD28({ fundo = 'claro', alt = 'Logo D28 Atacado' }: LogoD28Props) {
+export function LogoD28({ fundo = 'claro', alt = 'Logo DZ8 Atacado' }: LogoD28Props) {
   return (
     <img
       src={logoOficial}

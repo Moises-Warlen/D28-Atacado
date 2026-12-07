@@ -6,7 +6,7 @@ public sealed class OpcoesComerciais
 {
     public const string Secao = "RegrasComerciais";
 
-    public string NomeLoja { get; set; } = "D28 Atacado";
+    public string NomeLoja { get; set; } = "DZ8 Atacado";
     public string Modalidade { get; set; } = "Atacado";
     public decimal PedidoMinimo { get; set; } = Pedido.ValorMinimoAtacadoPadrao;
     public string Moeda { get; set; } = "BRL";

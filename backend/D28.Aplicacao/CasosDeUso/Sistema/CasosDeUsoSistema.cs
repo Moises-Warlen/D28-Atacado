@@ -27,11 +27,13 @@ public sealed class VerificarSaudeSistemaCasoDeUso(
     public async Task<StatusSistemaDto> ExecutarAsync(string ambiente, CancellationToken cancellationToken = default)
     {
         var bancoOk = await saudeBanco.BancoAcessivelAsync(cancellationToken);
+        var adminOk = bancoOk && await saudeBanco.PossuiAdminAtivoAsync(cancellationToken);
 
         return new StatusSistemaDto(
-            Sistema: "D28 Atacado",
+            Sistema: "DZ8 Atacado",
             Situacao: bancoOk ? "operacional" : "degradado",
             BancoDeDados: bancoOk ? "conectado" : "indisponivel",
+            AdminConfigurado: adminOk,
             Ambiente: ambiente,
             VerificadoEmUtc: dataHora.AgoraUtc);
     }

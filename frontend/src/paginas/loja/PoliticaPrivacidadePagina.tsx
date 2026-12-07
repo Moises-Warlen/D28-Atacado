@@ -6,10 +6,10 @@ export function PoliticaPrivacidadePagina() {
     <div className="conteiner secao-loja">
       <article className="cartao-informativo" style={{ maxWidth: '860px' }}>
         <span className="etiqueta-secao">CONFORMIDADE LGPD — LEI Nº 13.709/2018</span>
-        <h1>Política de Privacidade D28 Atacado</h1>
+        <h1>Política de Privacidade DZ8 Atacado</h1>
 
         <p>
-          A <strong>D28 Atacado</strong> trata os dados pessoais de clientes, lojistas e
+          A <strong>DZ8 Atacado</strong> trata os dados pessoais de clientes, lojistas e
           representantes comerciais com transparência, segurança e estrita observância à Lei Geral
           de Proteção de Dados Pessoais (LGPD).
         </p>
@@ -27,7 +27,7 @@ export function PoliticaPrivacidadePagina() {
           Senhas são protegidas por hash criptográfico forte (PBKDF2-SHA512 com salt individual).
           Comunicações trafegam sobre HTTPS com autenticação por token JWT com expiração.{' '}
           <strong>
-            A D28 Atacado não armazena números completos de cartão de crédito, códigos de segurança
+            A DZ8 Atacado não armazena números completos de cartão de crédito, códigos de segurança
             (CVV) ou senhas bancárias
           </strong>
           ; os pagamentos são processados diretamente pelo gateway certificado.

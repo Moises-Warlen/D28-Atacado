@@ -38,7 +38,7 @@ export function InicioPagina() {
   return (
     <>
       <div className="conteiner">
-        <section className="hero-d28" aria-label="Destaque principal D28 Atacado">
+        <section className="hero-d28" aria-label="Destaque principal DZ8 Atacado">
           <div>
             <span className="etiqueta-secao">MODA URBANA • EXCLUSIVO ATACADO</span>
             <h1>
@@ -68,7 +68,7 @@ export function InicioPagina() {
           </div>
 
           <div className="hero-visual">
-            <img src={logoOficial} alt="Logotipo oficial D28 Atacado" />
+            <img src={logoOficial} alt="Logotipo oficial DZ8 Atacado" />
           </div>
         </section>
       </div>
@@ -101,7 +101,7 @@ export function InicioPagina() {
               <div>
                 <span className="etiqueta-secao">NAVEGUE POR LINHA</span>
                 <h2>
-                  CATEGORIAS <em>D28</em>
+                  CATEGORIAS <em>DZ8</em>
                 </h2>
               </div>
               <Link to="/catalogo" className="botao-escuro">
@@ -131,7 +131,7 @@ export function InicioPagina() {
             <div>
               <span className="etiqueta-secao">SELEÇÃO ATACADO</span>
               <h2>
-                DESTAQUES <em>D28</em>
+                DESTAQUES <em>DZ8</em>
               </h2>
             </div>
             <Link to="/catalogo?destaque=true" className="link-sublinhado">
@@ -140,7 +140,7 @@ export function InicioPagina() {
           </div>
 
           {carregando ? (
-            <p className="texto-estado">Carregando vitrine D28 Atacado...</p>
+            <p className="texto-estado">Carregando vitrine DZ8 Atacado...</p>
           ) : vitrine && vitrine.destaques.length > 0 ? (
             <div className="grade-produtos">
               {vitrine.destaques.map((produto) => (
@@ -168,7 +168,7 @@ export function InicioPagina() {
               <div>
                 <span className="etiqueta-secao">NOVIDADES</span>
                 <h2>
-                  LANÇAMENTOS <em>D28</em>
+                  LANÇAMENTOS <em>DZ8</em>
                 </h2>
               </div>
               <Link to="/catalogo?categoria=lancamentos" className="link-sublinhado">

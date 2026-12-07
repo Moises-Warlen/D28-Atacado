@@ -84,8 +84,8 @@ public sealed class Cliente : RaizAgregado
 
         var mensagem = Status switch
         {
-            StatusCliente.AguardandoAprovacao => "Seu cadastro atacado ainda está aguardando aprovação da equipe D28.",
-            StatusCliente.Reprovado => "Seu cadastro atacado não foi aprovado. Entre em contato com o suporte D28.",
+            StatusCliente.AguardandoAprovacao => "Seu cadastro atacado ainda está aguardando aprovação da equipe DZ8.",
+            StatusCliente.Reprovado => "Seu cadastro atacado não foi aprovado. Entre em contato com o suporte DZ8.",
             StatusCliente.Bloqueado => "Sua conta está bloqueada para novas compras.",
             _ => "Conta não autorizada para compras no atacado."
         };

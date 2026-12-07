@@ -12,5 +12,6 @@ public sealed record StatusSistemaDto(
     string Sistema,
     string Situacao,
     string BancoDeDados,
+    bool AdminConfigurado,
     string Ambiente,
     DateTime VerificadoEmUtc);

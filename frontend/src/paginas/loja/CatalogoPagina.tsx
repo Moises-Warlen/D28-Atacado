@@ -72,7 +72,7 @@ export function CatalogoPagina() {
     <div className="conteiner secao-loja">
       <div className="secao-cabecalho">
         <div>
-          <span className="etiqueta-secao">CATÁLOGO ATACADO D28</span>
+          <span className="etiqueta-secao">CATÁLOGO ATACADO DZ8</span>
           <h1>
             {busca
               ? `BUSCA: "${busca.toUpperCase()}"`

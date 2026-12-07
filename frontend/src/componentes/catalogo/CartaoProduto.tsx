@@ -29,8 +29,8 @@ export function CartaoProduto({ produto }: CartaoProdutoProps) {
           <img src={produto.imagemPrincipalUrl} alt={produto.nome} loading="lazy" />
         ) : (
           <div className="cartao-produto-placeholder">
-            <img src={logoOficial} alt="D28 Atacado" />
-            <span>{produto.categoriaNome ?? 'D28 ATACADO'}</span>
+            <img src={logoOficial} alt="DZ8 Atacado" />
+            <span>{produto.categoriaNome ?? 'DZ8 ATACADO'}</span>
           </div>
         )}
       </Link>

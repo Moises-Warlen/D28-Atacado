@@ -9,7 +9,7 @@ export interface EstadoRegrasComerciais {
 }
 
 const REGRAS_PADRAO: RegrasComerciais = {
-  nomeLoja: 'D28 Atacado',
+  nomeLoja: 'DZ8 Atacado',
   modalidade: 'Atacado',
   pedidoMinimo: 150.0,
   moeda: 'BRL',

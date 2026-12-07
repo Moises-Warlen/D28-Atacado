@@ -85,7 +85,7 @@ export function MinhaContaPagina() {
           <p>
             {cliente.podeVisualizarPrecosAtacado
               ? 'Seus preços de atacado já estão liberados em todo o catálogo.'
-              : 'Os preços e finalização de pedidos serão liberados assim que a equipe D28 aprovar seu cadastro.'}
+              : 'Os preços e finalização de pedidos serão liberados assim que a equipe DZ8 aprovar seu cadastro.'}
           </p>
           <div style={{ marginTop: '16px' }}>
             <Link to="/catalogo" className="botao-escuro">
@@ -140,7 +140,7 @@ export function MinhaContaPagina() {
       <section className="admin-cartao" style={{ marginTop: '20px' }}>
         <span>MEUS PEDIDOS ({pedidos.length})</span>
         {pedidos.length === 0 ? (
-          <p>Você ainda não realizou pedidos na D28 Atacado.</p>
+          <p>Você ainda não realizou pedidos na DZ8 Atacado.</p>
         ) : (
           <div className="grade-enderecos">
             {pedidos.map((p) => (

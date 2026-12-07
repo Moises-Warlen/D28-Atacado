@@ -30,7 +30,7 @@ public sealed class SistemaApiTestes : IClassFixture<FabricaApiTeste>
 
         var dados = await resposta.Content.ReadFromJsonAsync<RegrasComerciaisDto>();
         Assert.NotNull(dados);
-        Assert.Equal("D28 Atacado", dados.NomeLoja);
+        Assert.Equal("DZ8 Atacado", dados.NomeLoja);
         Assert.Equal("Atacado", dados.Modalidade);
         Assert.Equal(150.00m, dados.PedidoMinimo);
         Assert.Equal("BRL", dados.Moeda);
@@ -45,7 +45,7 @@ public sealed class SistemaApiTestes : IClassFixture<FabricaApiTeste>
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         var dados = await resposta.Content.ReadFromJsonAsync<StatusSistemaDto>();
         Assert.NotNull(dados);
-        Assert.Equal("D28 Atacado", dados.Sistema);
+        Assert.Equal("DZ8 Atacado", dados.Sistema);
         Assert.Equal("operacional", dados.Situacao);
         Assert.Equal("conectado", dados.BancoDeDados);
     }
@@ -66,6 +66,9 @@ public sealed class FabricaApiTeste : WebApplicationFactory<Program>
     private sealed class SaudeBancoSimuladaTeste : IServicoSaudeBanco
     {
         public Task<bool> BancoAcessivelAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
+
+        public Task<bool> PossuiAdminAtivoAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
     }
 }

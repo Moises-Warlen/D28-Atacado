@@ -17,15 +17,26 @@ public static class InicializadorBancoDados
         ILogger? registrador = null,
         CancellationToken cancellationToken = default)
     {
-        // 1. Configuração padrão da loja (sempre garantida)
-        if (!await contexto.ConfiguracoesLoja.AnyAsync(cancellationToken))
+        // 1. Configuração padrão da loja (sempre garantida e atualizada para DZ8 Atacado)
+        var configExistente = await contexto.ConfiguracoesLoja.FirstOrDefaultAsync(cancellationToken);
+        if (configExistente is null)
         {
             await contexto.ConfiguracoesLoja.AddAsync(ConfiguracaoLoja.CriarPadrao(), cancellationToken);
+        }
+        else if (string.Equals(configExistente.NomeLoja, "D28 Atacado", StringComparison.OrdinalIgnoreCase))
+        {
+            configExistente.AtualizarInformacoesInstitucionais(
+                "DZ8 Atacado",
+                configExistente.CnpjLoja,
+                configExistente.EmailContato,
+                configExistente.TelefoneContato,
+                configExistente.WhatsAppContato,
+                configExistente.InstagramUrl);
         }
 
         // 2. Perfis de acesso administrativos (RBAC)
         var perfilAdmin = await GarantirPerfilAsync(contexto, "Administrador", PerfilAdministrativo.Administrador,
-            "Acesso total à plataforma D28 Atacado.",
+            "Acesso total à plataforma DZ8 Atacado.",
             ["dashboard.visualizar", "produtos.gerenciar", "categorias.gerenciar", "clientes.visualizar", "clientes.aprovar", "pedidos.gerenciar", "cupons.gerenciar", "banners.gerenciar", "frete.gerenciar", "configuracoes.editar", "usuarios.gerenciar", "auditoria.visualizar"],
             cancellationToken);
 
@@ -39,23 +50,44 @@ public static class InicializadorBancoDados
             ["dashboard.visualizar", "pedidos.gerenciar", "clientes.visualizar"],
             cancellationToken);
 
-        // 3. Usuário Administrador inicial via variáveis de ambiente (nunca hardcoded em produção)
-        var emailAdmin = configuracao["AdminInicial:Email"] ?? Environment.GetEnvironmentVariable("D28_ADMIN_INICIAL_EMAIL");
-        var senhaAdmin = configuracao["AdminInicial:Senha"] ?? Environment.GetEnvironmentVariable("D28_ADMIN_INICIAL_SENHA");
+        // 3. Usuário Administrador inicial via variáveis de ambiente (nunca hardcoded no código)
+        var emailBruto = configuracao["AdminInicial:Email"]
+            ?? configuracao["DZ8_ADMIN_INICIAL_EMAIL"]
+            ?? configuracao["D28_ADMIN_INICIAL_EMAIL"]
+            ?? Environment.GetEnvironmentVariable("DZ8_ADMIN_INICIAL_EMAIL")
+            ?? Environment.GetEnvironmentVariable("D28_ADMIN_INICIAL_EMAIL");
 
-        if (!string.IsNullOrWhiteSpace(emailAdmin) &&
-            !string.IsNullOrWhiteSpace(senhaAdmin) &&
-            !await contexto.UsuariosAdministrativos.AnyAsync(u => u.Email == emailAdmin.Trim().ToLowerInvariant(), cancellationToken))
+        var senhaBruta = configuracao["AdminInicial:Senha"]
+            ?? configuracao["DZ8_ADMIN_INICIAL_SENHA"]
+            ?? configuracao["D28_ADMIN_INICIAL_SENHA"]
+            ?? Environment.GetEnvironmentVariable("DZ8_ADMIN_INICIAL_SENHA")
+            ?? Environment.GetEnvironmentVariable("D28_ADMIN_INICIAL_SENHA");
+
+        var emailAdmin = ExtrairPrimeiroTokenLimpo(emailBruto)?.ToLowerInvariant();
+        var senhaAdmin = ExtrairPrimeiroTokenLimpo(senhaBruta);
+
+        if (!string.IsNullOrWhiteSpace(emailAdmin) && !string.IsNullOrWhiteSpace(senhaAdmin))
         {
-            var admin = new UsuarioAdministrativo(
-                "Administrador D28",
-                emailAdmin,
-                servicoHash.GerarHash(senhaAdmin),
-                perfilAdmin.Id,
-                PerfilAdministrativo.Administrador);
+            var adminExistente = await contexto.UsuariosAdministrativos
+                .FirstOrDefaultAsync(u => u.Email == emailAdmin, cancellationToken);
 
-            await contexto.UsuariosAdministrativos.AddAsync(admin, cancellationToken);
-            registrador?.LogInformation("Usuário administrador inicial configurado para {Email}.", admin.Email);
+            if (adminExistente is null)
+            {
+                var admin = new UsuarioAdministrativo(
+                    "Administrador DZ8",
+                    emailAdmin,
+                    servicoHash.GerarHash(senhaAdmin),
+                    perfilAdmin.Id,
+                    PerfilAdministrativo.Administrador);
+
+                await contexto.UsuariosAdministrativos.AddAsync(admin, cancellationToken);
+                registrador?.LogInformation("Usuário administrador inicial criado para {Email}.", admin.Email);
+            }
+            else if (!servicoHash.Verificar(senhaAdmin, adminExistente.SenhaHash))
+            {
+                adminExistente.AtualizarSenhaHash(servicoHash.GerarHash(senhaAdmin));
+                registrador?.LogInformation("Senha do administrador inicial sincronizada para {Email}.", adminExistente.Email);
+            }
         }
 
         // 4. Dados demonstrativos de catálogo (somente em desenvolvimento ou quando explicitamente habilitado)
@@ -66,8 +98,39 @@ public static class InicializadorBancoDados
         {
             await SemearCatalogoDemonstrativoAsync(contexto, cancellationToken);
         }
+        else if (semearDemo)
+        {
+            // Atualiza produtos demonstrativos criados anteriormente com a grafia D28 para DZ8
+            var demosAntigos = await contexto.Produtos
+                .Where(p => p.EhDemonstrativo && p.Nome.Contains("D28"))
+                .ToListAsync(cancellationToken);
+            foreach (var prod in demosAntigos)
+            {
+                prod.AtualizarDados(
+                    prod.Nome.Replace("D28", "DZ8"),
+                    prod.Descricao.Replace("D28", "DZ8"),
+                    prod.CodigoSku,
+                    prod.CategoriaId,
+                    prod.PrecoAtacado,
+                    prod.PrecoPromocional,
+                    prod.Destaque,
+                    prod.Lancamento,
+                    prod.MaisVendido,
+                    prod.EmOferta);
+            }
+        }
 
         await contexto.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string? ExtrairPrimeiroTokenLimpo(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return null;
+
+        var limpo = valor.Trim().Trim('"', '\'');
+        var indiceEspaco = limpo.IndexOfAny([' ', '\t', '\r', '\n']);
+        return indiceEspaco > 0 ? limpo[..indiceEspaco].Trim() : limpo;
     }
 
     private static async Task<PerfilAcesso> GarantirPerfilAsync(
@@ -95,14 +158,14 @@ public static class InicializadorBancoDados
         var catConjuntos = new Categoria("Conjuntos", "Conjuntos coordenados de alta saída.", ordemExibicao: 4);
         var catMoletons = new Categoria("Moletons", "Moletons canguru e careca gramatura pesada.", ordemExibicao: 5);
         var catJaquetas = new Categoria("Jaquetas", "Jaquetas corta-vento e streetwear.", ordemExibicao: 6);
-        var catAcessorios = new Categoria("Acessórios", "Bonés, shoulder bags e complementos D28.", ordemExibicao: 7);
+        var catAcessorios = new Categoria("Acessórios", "Bonés, shoulder bags e complementos DZ8.", ordemExibicao: 7);
 
         await contexto.Categorias.AddRangeAsync(
             [catCamisetas, catCalcas, catBermudas, catConjuntos, catMoletons, catJaquetas, catAcessorios],
             cancellationToken);
 
         var p1 = new Produto(
-            "Camiseta Oversized Heavy D28 (Demonstração)",
+            "Camiseta Oversized Heavy DZ8 (Demonstração)",
             "Item demonstrativo de catálogo. Malha algodão fio 30.1 penteado com modelagem oversized urbana.",
             precoAtacado: 49.90m,
             estoque: 0,
@@ -117,7 +180,7 @@ public static class InicializadorBancoDados
         p1.AdicionarVariacao("Cinza Chumbo", "G", 12, codigoCorHex: "#404040");
 
         var p2 = new Produto(
-            "Calça Cargo Streetwear D28 (Demonstração)",
+            "Calça Cargo Streetwear DZ8 (Demonstração)",
             "Item demonstrativo de catálogo. Sarja resistente com bolsos laterais funcionais e regulagem na barra.",
             precoAtacado: 89.90m,
             estoque: 0,
@@ -130,7 +193,7 @@ public static class InicializadorBancoDados
         p2.AdicionarVariacao("Cinza Grafite", "42", 10, codigoCorHex: "#262626");
 
         var p3 = new Produto(
-            "Moletom Canguru Essential D28 (Demonstração)",
+            "Moletom Canguru Essential DZ8 (Demonstração)",
             "Item demonstrativo de catálogo. Moletom 3 cabos peluciado, capuz estruturado e acabamento premium.",
             precoAtacado: 99.90m,
             estoque: 0,
@@ -143,7 +206,7 @@ public static class InicializadorBancoDados
         p3.AdicionarVariacao("Cinza Mescla", "GG", 8, codigoCorHex: "#A3A3A3");
 
         var p4 = new Produto(
-            "Conjunto Urban Tactel D28 (Demonstração)",
+            "Conjunto Urban Tactel DZ8 (Demonstração)",
             "Item demonstrativo de catálogo. Conjunto leve de alta rotatividade no atacado urbano.",
             precoAtacado: 119.90m,
             estoque: 0,
