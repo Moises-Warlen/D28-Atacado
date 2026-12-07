@@ -137,6 +137,7 @@ public sealed class FabricaApiBancoMemoria : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("RegrasComerciais:ExigirAprovacaoClienteParaPrecos", "true");
         builder.ConfigureServices(servicos =>
         {
             servicos.RemoveAll<DbContextOptions<D28DbContext>>();

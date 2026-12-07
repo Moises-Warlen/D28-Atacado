@@ -36,9 +36,11 @@ public static class InicializadorBancoDados
                     configExistente.InstagramUrl);
             }
 
-            var exigirAprovacaoEnv = configuracao["RegrasComerciais:ExigirAprovacaoClienteParaPrecos"];
-            if (string.Equals(exigirAprovacaoEnv, "false", StringComparison.OrdinalIgnoreCase) &&
-                configExistente.ExigirAprovacaoClienteParaPrecos)
+            var exigirAprovacaoConfig = configuracao["RegrasComerciais:ExigirAprovacaoClienteParaPrecos"];
+            var semClientesAinda = !await contexto.Clientes.AnyAsync(cancellationToken);
+            if (semClientesAinda &&
+                configExistente.ExigirAprovacaoClienteParaPrecos &&
+                !string.Equals(exigirAprovacaoConfig, "true", StringComparison.OrdinalIgnoreCase))
             {
                 configExistente.AtualizarPoliticaCadastro(
                     exigirAprovacaoClienteParaPrecos: false,
