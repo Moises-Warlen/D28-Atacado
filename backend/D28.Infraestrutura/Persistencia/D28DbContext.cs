@@ -5,8 +5,38 @@ namespace D28.Infraestrutura.Persistencia;
 
 public sealed class D28DbContext(DbContextOptions<D28DbContext> opcoes) : DbContext(opcoes)
 {
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<EnderecoCliente> EnderecosCliente => Set<EnderecoCliente>();
+    public DbSet<PerfilAcesso> PerfisAcesso => Set<PerfilAcesso>();
+    public DbSet<PermissaoPerfil> PermissoesPerfil => Set<PermissaoPerfil>();
+    public DbSet<UsuarioAdministrativo> UsuariosAdministrativos => Set<UsuarioAdministrativo>();
+
+    public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Produto> Produtos => Set<Produto>();
+    public DbSet<ImagemProduto> ImagensProduto => Set<ImagemProduto>();
+    public DbSet<VariacaoProduto> VariacoesProduto => Set<VariacaoProduto>();
+    public DbSet<MovimentacaoEstoque> MovimentacoesEstoque => Set<MovimentacaoEstoque>();
+
+    public DbSet<Carrinho> Carrinhos => Set<Carrinho>();
+    public DbSet<ItemCarrinho> ItensCarrinho => Set<ItemCarrinho>();
+
     public DbSet<Pedido> Pedidos => Set<Pedido>();
+    public DbSet<ItemPedido> ItensPedido => Set<ItemPedido>();
+    public DbSet<HistoricoStatusPedido> HistoricosStatusPedido => Set<HistoricoStatusPedido>();
+
+    public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
+    public DbSet<TransacaoPagamento> TransacoesPagamento => Set<TransacaoPagamento>();
+
+    public DbSet<Cupom> Cupons => Set<Cupom>();
+    public DbSet<Promocao> Promocoes => Set<Promocao>();
+
+    public DbSet<RegraFrete> RegrasFrete => Set<RegraFrete>();
+    public DbSet<RastreamentoEntrega> RastreamentosEntrega => Set<RastreamentoEntrega>();
+    public DbSet<EventoRastreamento> EventosRastreamento => Set<EventoRastreamento>();
+
+    public DbSet<Banner> Banners => Set<Banner>();
+    public DbSet<ConfiguracaoLoja> ConfiguracoesLoja => Set<ConfiguracaoLoja>();
+    public DbSet<LogAuditoria> LogsAuditoria => Set<LogAuditoria>();
 
     protected override void OnModelCreating(ModelBuilder construtorModelo)
     {

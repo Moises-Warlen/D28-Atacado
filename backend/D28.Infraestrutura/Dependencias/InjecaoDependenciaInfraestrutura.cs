@@ -1,6 +1,7 @@
 using D28.Aplicacao.Contratos;
 using D28.Dominio.Contratos;
 using D28.Infraestrutura.Persistencia;
+using D28.Infraestrutura.Persistencia.Repositorios;
 using D28.Infraestrutura.Servicos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -25,7 +26,17 @@ public static class InjecaoDependenciaInfraestrutura
             }));
 
         servicos.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
+        servicos.AddScoped<IRepositorioCategoria, RepositorioCategoria>();
+        servicos.AddScoped<IRepositorioProduto, RepositorioProduto>();
+        servicos.AddScoped<IRepositorioCliente, RepositorioCliente>();
+        servicos.AddScoped<IRepositorioUsuarioAdministrativo, RepositorioUsuarioAdministrativo>();
+        servicos.AddScoped<IRepositorioCarrinho, RepositorioCarrinho>();
         servicos.AddScoped<IRepositorioPedido, RepositorioPedido>();
+        servicos.AddScoped<IRepositorioPagamento, RepositorioPagamento>();
+        servicos.AddScoped<IRepositorioCupom, RepositorioCupom>();
+        servicos.AddScoped<IRepositorioFreteEntrega, RepositorioFreteEntrega>();
+        servicos.AddScoped<IRepositorioLoja, RepositorioLoja>();
+
         servicos.AddSingleton<IServicoDataHora, ServicoDataHoraSistema>();
         servicos.AddScoped<IServicoSaudeBanco, ServicoSaudeBancoPostgres>();
 
