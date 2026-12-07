@@ -1,2 +1,743 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
-:root{font-family:Inter,Arial,sans-serif;color:#111;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0}.faixa{background:#090909;color:#fff;text-align:center;padding:10px;font-size:10px;letter-spacing:2px;font-weight:700}.cabecalho{height:86px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 5%;border-bottom:1px solid #eee}.logo{width:90px;height:66px;object-fit:contain}.icone,.sacola{border:0;background:none;display:flex;align-items:center;gap:9px;cursor:pointer}.busca{display:flex;align-items:center;gap:10px;border-bottom:1px solid #aaa;padding:9px;max-width:360px;flex:1}.busca input{border:0;outline:0;width:100%;font:inherit}.navegacao{display:flex;justify-content:center;gap:36px;padding:18px;border-bottom:1px solid #eee}.navegacao a,.categorias a{color:#222;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.hero{margin:26px auto 0;max-width:1440px;min-height:440px;background:#080808;color:#fff;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:55px 8%;overflow:hidden}.etiqueta{font-size:10px;letter-spacing:3px;font-weight:700;color:#888}.hero h1,.secao-topo h2{font-family:'Barlow Condensed',sans-serif;font-size:clamp(48px,7vw,86px);line-height:.88;margin:20px 0;font-weight:900;letter-spacing:-2px}.hero h1 em,.secao-topo h2 em{font-style:normal;color:#999}.hero p{color:#bbb;max-width:390px;line-height:1.7;font-size:14px}.botao{margin-top:20px;background:#fff;color:#111;text-decoration:none;display:inline-flex;align-items:center;gap:14px;padding:16px 22px;font-size:11px;font-weight:800;letter-spacing:1px}.hero-arte{display:flex;justify-content:center;align-items:center}.hero-arte img{width:min(100%,400px);height:260px;object-fit:contain;filter:drop-shadow(0 20px 30px #333)}.beneficios{display:flex;justify-content:center;gap:70px;padding:25px 10px;border-bottom:1px solid #eee}.beneficios div{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600}.beneficios svg{width:18px}.colecao{max-width:1300px;margin:70px auto;padding:0 28px}.secao-topo{display:flex;justify-content:space-between;align-items:end}.secao-topo h2{font-size:52px;margin:12px 0 26px}.contador{font-size:10px;letter-spacing:2px;color:#888}.categorias{display:flex;gap:24px;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:15px 0 20px}.categorias a{color:#777}.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}.produto{min-width:0}.foto-produto{height:290px;background:linear-gradient(145deg,#e9e9e9,#c9c9c9);position:relative;display:grid;place-items:center}.foto-produto>span{position:absolute;top:12px;left:12px;background:#111;color:#fff;font-size:9px;padding:7px 9px;letter-spacing:1px}.placeholder{font-family:'Barlow Condensed';font-weight:800;font-size:28px;color:#888;letter-spacing:2px}.produto-info{padding:14px 2px;display:flex;flex-direction:column;gap:8px}.produto-info small{font-size:10px;color:#888}.produto-info h3{font-size:14px;margin:0}.produto-info strong{font-size:16px}.produto-info button{margin-top:8px;background:#111;color:white;border:0;padding:13px;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer}.aviso{background:#eee;text-align:center;padding:35px 15px;margin-top:65px}.aviso span,.aviso strong{display:block;font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px}.aviso span{font-size:15px}.aviso strong{font-size:42px;margin:5px}.aviso p{font-size:12px;color:#666}footer{background:#080808;color:white;text-align:center;padding:38px 15px;display:flex;align-items:center;flex-direction:column;gap:10px}footer img{width:85px;height:55px;object-fit:contain}footer p{font-size:12px;color:#aaa}footer div{display:flex;align-items:center;gap:8px;font-size:12px}footer small{margin-top:20px;color:#777;font-size:10px}@media(max-width:760px){.cabecalho{height:72px;padding:0 16px;gap:10px}.logo{width:65px;height:55px}.busca{max-width:none}.busca input{font-size:12px}.sacola span{display:none}.navegacao{justify-content:flex-start;overflow:auto;white-space:nowrap;gap:22px;padding:15px}.hero{margin-top:12px;min-height:510px;grid-template-columns:1fr;padding:40px 25px;text-align:center}.hero p{margin:0 auto}.hero-arte img{height:150px;width:85%}.beneficios{gap:15px;flex-direction:column;padding:20px 28px}.colecao{margin:48px auto;padding:0 16px}.secao-topo h2{font-size:42px}.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.foto-produto{height:220px}.categorias{gap:15px}.produto-info h3{font-size:12px}.produto-info button{font-size:9px;padding:11px 5px}.faixa{font-size:8px;letter-spacing:1px}}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  color: var(--cor-preto-carvao);
+  background-color: var(--cor-branco);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.conteiner {
+  width: 100%;
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Barra superior de aviso atacado */
+.barra-anuncio {
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Cabeçalho principal da loja */
+.cabecalho-loja {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--cor-branco);
+  border-bottom: 1px solid var(--cor-cinza-200);
+}
+
+.cabecalho-principal {
+  height: var(--altura-cabecalho);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+}
+
+.cabecalho-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.botao-menu-mobile {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--cor-preto-carvao);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.logo-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-imagem-clara {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+  background-color: var(--cor-preto-absoluto);
+  padding: 4px 10px;
+}
+
+.logo-imagem-escura {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+}
+
+.busca-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--cor-cinza-400);
+  padding: 8px 4px;
+  transition: border-color var(--transicao-padrao);
+}
+
+.busca-cabecalho:focus-within {
+  border-color: var(--cor-preto-absoluto);
+}
+
+.busca-cabecalho input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  background: transparent;
+  font-size: 13px;
+  color: var(--cor-preto-carvao);
+}
+
+.busca-cabecalho button {
+  border: 0;
+  background: transparent;
+  color: var(--cor-cinza-600);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0;
+}
+
+.cabecalho-acoes {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.acao-cabecalho {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-preto-carvao);
+  padding: 8px 4px;
+  transition: opacity var(--transicao-padrao);
+}
+
+.acao-cabecalho:hover {
+  opacity: 0.7;
+}
+
+.contador-sacola {
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Barra de categorias */
+.navegacao-categorias {
+  border-top: 1px solid var(--cor-cinza-100);
+  background-color: var(--cor-branco);
+}
+
+.navegacao-lista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 14px 0;
+  overflow-x: auto;
+}
+
+.navegacao-lista a {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-700);
+  white-space: nowrap;
+  transition: color var(--transicao-padrao);
+}
+
+.navegacao-lista a:hover,
+.navegacao-lista a.ativo {
+  color: var(--cor-preto-absoluto);
+}
+
+/* Menu gaveta mobile */
+.menu-mobile-sobreposicao {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(8, 8, 8, 0.65);
+  display: flex;
+}
+
+.menu-mobile-painel {
+  width: min(320px, 86vw);
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.menu-mobile-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--cor-cinza-800);
+  padding-bottom: 16px;
+}
+
+.menu-mobile-topo button {
+  background: transparent;
+  border: 0;
+  color: var(--cor-branco);
+  cursor: pointer;
+}
+
+.menu-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menu-mobile-links a {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--cor-cinza-900);
+}
+
+/* Hero editorial D28 */
+.hero-d28 {
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 32px;
+  padding: 64px 7%;
+  min-height: 460px;
+}
+
+.etiqueta-secao {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-400);
+}
+
+.hero-d28 h1 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(48px, 6.8vw, 88px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin: 18px 0;
+  text-transform: uppercase;
+}
+
+.hero-d28 h1 em {
+  font-style: normal;
+  color: var(--cor-cinza-400);
+}
+
+.hero-d28 p {
+  color: var(--cor-cinza-300);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 480px;
+  margin: 0 0 28px;
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.botao-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: var(--cor-branco);
+  color: var(--cor-preto-absoluto);
+  border: 1px solid var(--cor-branco);
+  padding: 15px 26px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--transicao-padrao), color var(--transicao-padrao);
+}
+
+.botao-primario:hover {
+  background-color: var(--cor-cinza-200);
+}
+
+.botao-escuro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  border: 1px solid var(--cor-preto-absoluto);
+  padding: 14px 24px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--transicao-padrao);
+}
+
+.botao-escuro:hover {
+  background-color: var(--cor-cinza-800);
+}
+
+.botao-contorno-claro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: transparent;
+  color: var(--cor-branco);
+  border: 1px solid var(--cor-cinza-600);
+  padding: 15px 24px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--transicao-padrao);
+}
+
+.botao-contorno-claro:hover {
+  border-color: var(--cor-branco);
+}
+
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.hero-visual img {
+  width: min(100%, 360px);
+  height: auto;
+  object-fit: contain;
+}
+
+/* Faixa de benefícios */
+.faixa-beneficios {
+  border-bottom: 1px solid var(--cor-cinza-200);
+  background-color: var(--cor-branco);
+}
+
+.beneficios-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 26px 0;
+}
+
+.beneficio-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cor-cinza-800);
+}
+
+/* Seções da vitrine */
+.secao-loja {
+  padding: 56px 0;
+}
+
+.secao-cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--cor-cinza-200);
+  padding-bottom: 16px;
+}
+
+.secao-cabecalho h2 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(34px, 4.5vw, 52px);
+  font-weight: 900;
+  line-height: 0.95;
+  margin: 8px 0 0;
+  text-transform: uppercase;
+}
+
+.secao-cabecalho h2 em {
+  font-style: normal;
+  color: var(--cor-cinza-500);
+}
+
+.grade-categorias-destaque {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.cartao-categoria {
+  background-color: var(--cor-cinza-100);
+  border: 1px solid var(--cor-cinza-200);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  transition: background-color var(--transicao-padrao), color var(--transicao-padrao), border-color var(--transicao-padrao);
+}
+
+.cartao-categoria:hover {
+  background-color: var(--cor-preto-absoluto);
+  border-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+}
+
+.cartao-categoria span {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-500);
+}
+
+.cartao-categoria h3 {
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 10px 0 0;
+}
+
+/* Faixa regra comercial atacado */
+.faixa-pedido-minimo {
+  background-color: var(--cor-cinza-100);
+  border-top: 1px solid var(--cor-cinza-200);
+  border-bottom: 1px solid var(--cor-cinza-200);
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.faixa-pedido-minimo strong {
+  display: block;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(42px, 6vw, 64px);
+  font-weight: 900;
+  line-height: 1;
+  margin: 10px 0;
+}
+
+.faixa-pedido-minimo p {
+  max-width: 580px;
+  margin: 0 auto 22px;
+  color: var(--cor-cinza-600);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Rodapé completo */
+.rodape-loja {
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  padding: 56px 0 28px;
+  margin-top: 48px;
+}
+
+.rodape-grade {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--cor-cinza-800);
+}
+
+.rodape-coluna h4 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-400);
+  margin: 0 0 14px;
+}
+
+.rodape-coluna ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rodape-coluna a,
+.rodape-coluna p {
+  font-size: 13px;
+  color: var(--cor-cinza-300);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.rodape-coluna a:hover {
+  color: var(--cor-branco);
+}
+
+.rodape-base {
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--cor-cinza-500);
+}
+
+/* Páginas estruturais / módulos */
+.cartao-informativo {
+  background-color: var(--cor-cinza-100);
+  border: 1px solid var(--cor-cinza-200);
+  padding: 36px;
+  max-width: 760px;
+  margin: 48px auto;
+}
+
+.cartao-informativo h1 {
+  font-family: var(--fonte-titulo);
+  font-size: 40px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin: 10px 0 14px;
+}
+
+.cartao-informativo p {
+  color: var(--cor-cinza-600);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+/* Layout administrativo independente (/admin) */
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  background-color: var(--cor-cinza-100);
+}
+
+.admin-sidebar {
+  background-color: var(--cor-preto-absoluto);
+  color: var(--cor-branco);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-300);
+  border-left: 2px solid transparent;
+}
+
+.admin-nav a:hover,
+.admin-nav a.ativo {
+  background-color: var(--cor-cinza-900);
+  color: var(--cor-branco);
+  border-left-color: var(--cor-branco);
+}
+
+.admin-conteudo {
+  padding: 32px;
+}
+
+.admin-grade-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.admin-cartao {
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-cinza-200);
+  padding: 22px;
+}
+
+.admin-cartao span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-cinza-500);
+}
+
+.admin-cartao strong {
+  display: block;
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+  font-weight: 800;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+.admin-cartao p {
+  font-size: 12px;
+  color: var(--cor-cinza-600);
+  margin: 8px 0 0;
+}
+
+@media (max-width: 960px) {
+  .hero-d28 {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 44px 24px;
+  }
+
+  .hero-d28 p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-acoes {
+    justify-content: center;
+  }
+
+  .beneficios-grade {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grade-categorias-destaque {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rodape-grade {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-grade-metricas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .conteiner {
+    padding: 0 16px;
+  }
+
+  .cabecalho-principal {
+    grid-template-columns: auto 1fr auto;
+    height: 70px;
+    gap: 12px;
+  }
+
+  .botao-menu-mobile {
+    display: inline-flex;
+  }
+
+  .busca-cabecalho {
+    display: none;
+  }
+
+  .acao-cabecalho .texto-acao {
+    display: none;
+  }
+
+  .logo-imagem-clara {
+    height: 40px;
+  }
+
+  .beneficios-grade,
+  .grade-categorias-destaque,
+  .rodape-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .barra-anuncio {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}

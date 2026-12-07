@@ -1,0 +1,32 @@
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.cache
+TestResults/
+coverage/
+
+# Segredos e ambiente local
+.env
+.env.local
+.env.*.local
+appsettings.Local.json
+appsettings.Production.json
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# Uploads locais em desenvolvimento
+backend/D28.API/wwwroot/uploads/
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.log

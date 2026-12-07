@@ -1,26 +1,40 @@
-using D28.Aplicacao.CasosDeUso;
-using D28.Aplicacao.Contratos;
-using D28.Infraestrutura.Persistencia;
-using Microsoft.EntityFrameworkCore;
+using D28.API.Configuracoes;
+using D28.API.Middlewares;
+using D28.Aplicacao.Dependencias;
+using D28.Infraestrutura.Dependencias;
 
 var construtor = WebApplication.CreateBuilder(args);
-construtor.Services.AddEndpointsApiExplorer();
-construtor.Services.AddSwaggerGen();
 
-var conexao = construtor.Configuration.GetConnectionString("PostgreSQL")
-    ?? throw new InvalidOperationException("Configure ConnectionStrings:PostgreSQL.");
-
-construtor.Services.AddDbContext<D28DbContext>(opcoes => opcoes.UseNpgsql(conexao));
-construtor.Services.AddScoped<IRepositorioPedido, RepositorioPedido>();
-construtor.Services.AddScoped<CriarPedido>();
+construtor.Services
+    .AdicionarConfiguracoesApi(construtor.Configuration)
+    .AdicionarAplicacao()
+    .AdicionarInfraestrutura(construtor.Configuration);
 
 var app = construtor.Build();
+
+app.UseMiddleware<MiddlewareSegurancaCorrelacao>();
+app.UseMiddleware<MiddlewareTratamentoExcecoes>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(opcoes =>
+    {
+        opcoes.SwaggerEndpoint("/swagger/v1/swagger.json", "D28 Atacado API v1");
+        opcoes.RoutePrefix = "swagger";
+    });
 }
-app.UseHttpsRedirection();
-app.MapGet("/api/saude", () => Results.Ok(new { sistema = "D28 Atacado", situacao = "operacional" }));
-app.MapGet("/api/regras-comerciais", () => Results.Ok(new { modalidade = "Atacado", pedidoMinimo = 150.00m, moeda = "BRL" }));
+else
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+app.UseCors(ConfiguracaoApi.PoliticaCorsPadrao);
+app.UseRateLimiter();
+
+app.MapControllers();
+
 app.Run();
+
+public partial class Program;

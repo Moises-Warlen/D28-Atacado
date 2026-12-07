@@ -1,0 +1,25 @@
+/* Tokens visuais oficiais D28 Atacado — paleta estritamente monocromática (Preto, Branco e Cinzas) */
+:root {
+  --cor-preto-absoluto: #080808;
+  --cor-preto-carvao: #111111;
+  --cor-cinza-900: #1a1a1a;
+  --cor-cinza-800: #262626;
+  --cor-cinza-700: #404040;
+  --cor-cinza-600: #525252;
+  --cor-cinza-500: #737373;
+  --cor-cinza-400: #a3a3a3;
+  --cor-cinza-300: #d4d4d4;
+  --cor-cinza-200: #e5e5e5;
+  --cor-cinza-100: #f4f4f4;
+  --cor-branco: #ffffff;
+
+  --fonte-titulo: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --fonte-corpo: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --largura-maxima: 1360px;
+  --altura-cabecalho: 82px;
+  --raio-nenhum: 0px;
+  --raio-suave: 2px;
+
+  --transicao-padrao: 180ms ease;
+}
