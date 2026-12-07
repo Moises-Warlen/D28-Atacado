@@ -3,15 +3,25 @@ import { Link, Navigate } from 'react-router-dom';
 import { CheckCircle2, CreditCard, QrCode, Truck } from 'lucide-react';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
 import { useCarrinho } from '@/hooks/useCarrinho';
-import { cotarFreteApi, finalizarCheckoutApi } from '@/servicos/comprasServico';
+import { adicionarEnderecoApi } from '@/servicos/clientesServico';
+import { consultarCepApi, cotarFreteApi, finalizarCheckoutApi } from '@/servicos/comprasServico';
 import { MetodoPagamento, OpcaoFrete, PedidoResumo } from '@/tipagens/compras';
 import { formatarMoeda } from '@/utilitarios/formatacao';
 
 export function CheckoutPagina() {
-  const { cliente, carregando } = useAutenticacao();
+  const { cliente, carregando, recarregarPerfil } = useAutenticacao();
   const { carrinho, recarregarCarrinho } = useCarrinho();
 
   const [enderecoId, setEnderecoId] = useState<string>('');
+  const [mostrarNovoEndereco, setMostrarNovoEndereco] = useState(false);
+  const [novoCep, setNovoCep] = useState('');
+  const [novoLogradouro, setNovoLogradouro] = useState('');
+  const [novoNumero, setNovoNumero] = useState('');
+  const [novoBairro, setNovoBairro] = useState('');
+  const [novaCidade, setNovaCidade] = useState('');
+  const [novoEstado, setNovoEstado] = useState('');
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const [salvandoEndereco, setSalvandoEndereco] = useState(false);
   const [opcoesFrete, setOpcoesFrete] = useState<OpcaoFrete[]>([]);
   const [avisoFrete, setAvisoFrete] = useState<string | null>(null);
   const [regraFreteId, setRegraFreteId] = useState<string>('');
@@ -159,14 +169,116 @@ export function CheckoutPagina() {
           </section>
 
           <section className="admin-cartao">
-            <span>2. ENDEREÇO DE ENTREGA</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <span>2. ENDEREÇO DE ENTREGA</span>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setMostrarNovoEndereco((v) => !v)}
+              >
+                {mostrarNovoEndereco ? 'Fechar' : '+ Novo endereço por CEP'}
+              </button>
+            </div>
+
+            {mostrarNovoEndereco && (
+              <div className="formulario-pilha" style={{ marginTop: '14px', padding: '14px', border: '1px solid var(--cor-cinza-200)' }}>
+                <div className="formulario-grade-2">
+                  <label className="campo">
+                    <span>CEP</span>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <input
+                        value={novoCep}
+                        onChange={(e) => setNovoCep(e.target.value)}
+                        placeholder="00000-000"
+                        style={{ flex: 1 }}
+                      />
+                      <button
+                        type="button"
+                        className="chip"
+                        disabled={buscandoCep}
+                        onClick={async () => {
+                          const digitos = novoCep.replace(/\D/g, '');
+                          if (digitos.length !== 8) {
+                            setErro('Informe um CEP válido com 8 dígitos.');
+                            return;
+                          }
+                          setErro(null);
+                          setBuscandoCep(true);
+                          try {
+                            const dados = await consultarCepApi(digitos);
+                            setNovoLogradouro(dados.logradouro);
+                            setNovoBairro(dados.bairro);
+                            setNovaCidade(dados.cidade);
+                            setNovoEstado(dados.estado.toUpperCase());
+                          } catch (ex: unknown) {
+                            setErro(ex instanceof Error ? ex.message : 'CEP não encontrado.');
+                          } finally {
+                            setBuscandoCep(false);
+                          }
+                        }}
+                      >
+                        {buscandoCep ? '...' : 'Buscar CEP'}
+                      </button>
+                    </div>
+                  </label>
+                  <label className="campo">
+                    <span>Logradouro</span>
+                    <input value={novoLogradouro} onChange={(e) => setNovoLogradouro(e.target.value)} />
+                  </label>
+                </div>
+                <div className="formulario-grade-3">
+                  <label className="campo">
+                    <span>Número</span>
+                    <input value={novoNumero} onChange={(e) => setNovoNumero(e.target.value)} />
+                  </label>
+                  <label className="campo">
+                    <span>Bairro</span>
+                    <input value={novoBairro} onChange={(e) => setNovoBairro(e.target.value)} />
+                  </label>
+                  <label className="campo">
+                    <span>Cidade / UF</span>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <input value={novaCidade} onChange={(e) => setNovaCidade(e.target.value)} placeholder="Cidade" style={{ flex: 1 }} />
+                      <input maxLength={2} value={novoEstado} onChange={(e) => setNovoEstado(e.target.value.toUpperCase())} placeholder="UF" style={{ width: '56px' }} />
+                    </div>
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  className="botao-escuro"
+                  disabled={salvandoEndereco}
+                  onClick={async () => {
+                    setErro(null);
+                    setSalvandoEndereco(true);
+                    try {
+                      const criado = await adicionarEnderecoApi({
+                        rotulo: `Entrega ${novaCidade || novoCep}`,
+                        destinatario: cliente.nomeCompleto,
+                        cep: novoCep,
+                        logradouro: novoLogradouro,
+                        numero: novoNumero,
+                        bairro: novoBairro,
+                        cidade: novaCidade,
+                        estado: novoEstado,
+                        principal: false,
+                      });
+                      await recarregarPerfil();
+                      setEnderecoId(criado.id);
+                      setMostrarNovoEndereco(false);
+                    } catch (ex: unknown) {
+                      setErro(ex instanceof Error ? ex.message : 'Erro ao salvar endereço.');
+                    } finally {
+                      setSalvandoEndereco(false);
+                    }
+                  }}
+                >
+                  {salvandoEndereco ? 'SALVANDO...' : 'SALVAR ENDEREÇO E CALCULAR FRETE'}
+                </button>
+              </div>
+            )}
+
             {cliente.enderecos.length === 0 ? (
-              <p>
-                Nenhum endereço cadastrado.{' '}
-                <Link to="/minha-conta" className="link-sublinhado">
-                  Cadastrar endereço em Minha Conta
-                </Link>
-              </p>
+              <p>Nenhum endereço cadastrado. Clique em "+ Novo endereço por CEP" acima para informar o destino.</p>
             ) : (
               <div className="formulario-pilha" style={{ marginTop: '12px' }}>
                 {cliente.enderecos.map((end) => (

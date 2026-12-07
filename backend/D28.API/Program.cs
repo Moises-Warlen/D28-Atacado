@@ -4,6 +4,7 @@ using D28.Aplicacao.Contratos;
 using D28.Aplicacao.Dependencias;
 using D28.Infraestrutura.Dependencias;
 using D28.Infraestrutura.Persistencia;
+using Microsoft.EntityFrameworkCore;
 
 var construtor = WebApplication.CreateBuilder(args);
 
@@ -49,6 +50,17 @@ if (!string.Equals(app.Environment.EnvironmentName, "Testing", StringComparison.
         var contexto = escopo.ServiceProvider.GetRequiredService<D28DbContext>();
         if (await contexto.Database.CanConnectAsync())
         {
+            var aplicarMigrations = string.Equals(
+                app.Configuration["D28_APLICAR_MIGRATIONS_STARTUP"] ?? Environment.GetEnvironmentVariable("D28_APLICAR_MIGRATIONS_STARTUP"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (aplicarMigrations && contexto.Database.IsRelational())
+            {
+                await contexto.Database.MigrateAsync();
+                registrador.LogInformation("Migrations PostgreSQL aplicadas com sucesso na inicialização.");
+            }
+
             var servicoHash = escopo.ServiceProvider.GetRequiredService<IServicoHashSenha>();
             await InicializadorBancoDados.GarantirDadosBaseAsync(
                 contexto, servicoHash, app.Configuration, app.Environment.IsDevelopment(), registrador);

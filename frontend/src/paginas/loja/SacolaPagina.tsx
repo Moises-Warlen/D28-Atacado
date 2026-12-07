@@ -1,8 +1,10 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Minus, Plus, ShoppingBag, Tag, Trash2 } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Tag, Trash2, Truck } from 'lucide-react';
 import { useCarrinho } from '@/hooks/useCarrinho';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
+import { cotarFreteApi } from '@/servicos/comprasServico';
+import { RespostaCotacaoFrete } from '@/tipagens/compras';
 import { formatarMoeda } from '@/utilitarios/formatacao';
 
 export function SacolaPagina() {
@@ -10,8 +12,30 @@ export function SacolaPagina() {
   const { estaAutenticado, cliente } = useAutenticacao();
 
   const [codigoCupom, setCodigoCupom] = useState('');
+  const [cepFrete, setCepFrete] = useState('');
+  const [cotacaoFrete, setCotacaoFrete] = useState<RespostaCotacaoFrete | null>(null);
+  const [cotandoFrete, setCotandoFrete] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [mensagem, setMensagem] = useState<string | null>(null);
+
+  async function calcularFreteSacola(e: FormEvent) {
+    e.preventDefault();
+    const digitos = cepFrete.replace(/\D/g, '');
+    if (digitos.length !== 8) {
+      setErro('Informe um CEP válido com 8 dígitos para calcular o frete.');
+      return;
+    }
+    setErro(null);
+    setCotandoFrete(true);
+    try {
+      const resp = await cotarFreteApi(digitos, carrinho?.subtotalProdutos ?? 0);
+      setCotacaoFrete(resp);
+    } catch (ex: unknown) {
+      setErro(ex instanceof Error ? ex.message : 'Não foi possível calcular o frete.');
+    } finally {
+      setCotandoFrete(false);
+    }
+  }
 
   async function alterarQtd(itemId: string, novaQtd: number) {
     setErro(null);
@@ -169,6 +193,47 @@ export function SacolaPagina() {
               <span>Subtotal (sem frete)</span>
               <strong>{formatarMoeda(carrinho.totalComDescontoSemFrete)}</strong>
             </div>
+
+            <form onSubmit={calcularFreteSacola} style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--cor-cinza-200)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                <Truck size={14} /> CALCULAR FRETE PELO CEP
+              </span>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  value={cepFrete}
+                  onChange={(e) => setCepFrete(e.target.value)}
+                  placeholder="00000-000"
+                  style={{ flex: 1, padding: '10px', border: '1px solid var(--cor-cinza-300)' }}
+                />
+                <button type="submit" className="chip" disabled={cotandoFrete}>
+                  {cotandoFrete ? '...' : 'Calcular'}
+                </button>
+              </div>
+              {cotacaoFrete && (
+                <div style={{ marginTop: '10px', fontSize: '12px' }}>
+                  {cotacaoFrete.cidade && (
+                    <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
+                      Destino: {cotacaoFrete.cidade}/{cotacaoFrete.estado}
+                    </p>
+                  )}
+                  {cotacaoFrete.opcoes.length > 0 ? (
+                    cotacaoFrete.opcoes.map((op) => (
+                      <div key={op.regraFreteId} className="linha-resumo" style={{ fontSize: '12px' }}>
+                        <span>
+                          {op.nome} ({op.prazoEstimadoDias}d)
+                        </span>
+                        <strong>{op.freteGratis ? 'GRÁTIS' : formatarMoeda(op.valor)}</strong>
+                      </div>
+                    ))
+                  ) : (
+                    <p style={{ margin: 0, color: 'var(--cor-cinza-600)' }}>
+                      {cotacaoFrete.aviso ?? 'Nenhuma modalidade configurada para este CEP.'}
+                    </p>
+                  )}
+                </div>
+              )}
+            </form>
 
             {!carrinho.atingiuPedidoMinimo ? (
               <button type="button" className="botao-escuro" disabled style={{ width: '100%', opacity: 0.45, cursor: 'not-allowed', marginTop: '16px' }}>

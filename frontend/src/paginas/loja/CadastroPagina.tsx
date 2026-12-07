@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
+import { consultarCepApi } from '@/servicos/comprasServico';
 import { TipoPessoa } from '@/tipagens/clientes';
 
 export function CadastroPagina() {
@@ -25,7 +26,29 @@ export function CadastroPagina() {
   const [aceiteLgpd, setAceiteLgpd] = useState(false);
 
   const [enviando, setEnviando] = useState(false);
+  const [buscandoCep, setBuscandoCep] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+
+  async function buscarEnderecoPorCep() {
+    const digitos = cep.replace(/\D/g, '');
+    if (digitos.length !== 8) {
+      setErro('Informe um CEP válido com 8 dígitos para consultar o endereço.');
+      return;
+    }
+    setErro(null);
+    setBuscandoCep(true);
+    try {
+      const dados = await consultarCepApi(digitos);
+      setLogradouro(dados.logradouro || logradouro);
+      setBairro(dados.bairro || bairro);
+      setCidade(dados.cidade || cidade);
+      setEstado((dados.estado || estado).toUpperCase());
+    } catch (ex: unknown) {
+      setErro(ex instanceof Error ? ex.message : 'CEP não encontrado.');
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
 
   async function enviarCadastro(e: FormEvent) {
     e.preventDefault();
@@ -140,7 +163,28 @@ export function CadastroPagina() {
           <div className="formulario-grade-2">
             <label className="campo">
               <span>CEP</span>
-              <input required value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  required
+                  value={cep}
+                  onChange={(e) => setCep(e.target.value)}
+                  onBlur={() => {
+                    if (cep.replace(/\D/g, '').length === 8 && !logradouro) {
+                      void buscarEnderecoPorCep();
+                    }
+                  }}
+                  placeholder="00000-000"
+                  style={{ flex: 1 }}
+                />
+                <button
+                  type="button"
+                  className="chip"
+                  disabled={buscandoCep}
+                  onClick={() => void buscarEnderecoPorCep()}
+                >
+                  {buscandoCep ? '...' : 'Buscar CEP'}
+                </button>
+              </div>
             </label>
             <label className="campo">
               <span>Logradouro</span>

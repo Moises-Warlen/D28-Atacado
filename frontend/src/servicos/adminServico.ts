@@ -171,3 +171,38 @@ export function atualizarConfiguracoesAdminApi(cfg: ConfiguracaoLojaAdmin): Prom
     body: JSON.stringify(cfg),
   });
 }
+
+export interface RegraFreteAdmin {
+  id: string;
+  nome: string;
+  modalidade: string;
+  tipoCalculo: string;
+  ufDestino?: string | null;
+  cepInicio?: string | null;
+  cepFim?: string | null;
+  valorFixo: number;
+  valorMinimoFreteGratis?: number | null;
+  prazoEstimadoDias: number;
+  ativa: boolean;
+}
+
+export function listarRegrasFreteAdminApi(): Promise<RegraFreteAdmin[]> {
+  return requisitarAdmin<RegraFreteAdmin[]>('/api/admin/fretes');
+}
+
+export function criarRegraFreteAdminApi(entrada: {
+  nome: string;
+  modalidade: string;
+  tipoCalculo: 'ValorFixoPorRegiao' | 'GratisAcimaDeValor' | 'RetiradaNaLoja';
+  valorFixo: number;
+  prazoEstimadoDias: number;
+  ufDestino?: string | null;
+  cepInicio?: string | null;
+  cepFim?: string | null;
+  valorMinimoFreteGratis?: number | null;
+}): Promise<{ id: string }> {
+  return requisitarAdmin<{ id: string }>('/api/admin/fretes', {
+    method: 'POST',
+    body: JSON.stringify(entrada),
+  });
+}

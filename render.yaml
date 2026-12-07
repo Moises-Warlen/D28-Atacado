@@ -10,6 +10,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: D28_APLICAR_MIGRATIONS_STARTUP
+        value: "true"
       - key: ConnectionStrings__PostgreSQL
         fromDatabase:
           name: d28-atacado-db
