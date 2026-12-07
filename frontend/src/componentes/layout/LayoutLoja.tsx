@@ -1,11 +1,14 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { LogoD28 } from '@/componentes/comum/LogoD28';
 import { useRegrasComerciais } from '@/hooks/useRegrasComerciais';
+import { useAutenticacao } from '@/hooks/useAutenticacao';
+import { listarCategoriasApi } from '@/servicos/catalogoServico';
+import { Categoria } from '@/tipagens/catalogo';
 import { formatarMoeda } from '@/utilitarios/formatacao';
 
-const CATEGORIAS_BASE = [
+const CATEGORIAS_FALLBACK: Array<{ slug: string; nome: string }> = [
   { slug: 'lancamentos', nome: 'Lançamentos' },
   { slug: 'camisetas', nome: 'Camisetas' },
   { slug: 'calcas', nome: 'Calças' },
@@ -19,8 +22,21 @@ const CATEGORIAS_BASE = [
 export function LayoutLoja() {
   const [termoBusca, setTermoBusca] = useState('');
   const [menuAberto, setMenuAberto] = useState(false);
+  const [categoriasApi, setCategoriasApi] = useState<Categoria[]>([]);
   const { regras } = useRegrasComerciais();
+  const { estaAutenticado, cliente } = useAutenticacao();
   const navegar = useNavigate();
+
+  useEffect(() => {
+    listarCategoriasApi()
+      .then(setCategoriasApi)
+      .catch(() => setCategoriasApi([]));
+  }, []);
+
+  const categoriasMenu =
+    categoriasApi.length > 0
+      ? [{ slug: 'lancamentos', nome: 'Lançamentos' }, ...categoriasApi.map((c) => ({ slug: c.slug, nome: c.nome }))]
+      : CATEGORIAS_FALLBACK;
 
   function enviarBusca(evento: FormEvent) {
     evento.preventDefault();
@@ -67,9 +83,11 @@ export function LayoutLoja() {
           </form>
 
           <div className="cabecalho-acoes">
-            <Link to="/entrar" className="acao-cabecalho">
+            <Link to={estaAutenticado ? '/minha-conta' : '/entrar'} className="acao-cabecalho">
               <User size={19} />
-              <span className="texto-acao">Conta Atacado</span>
+              <span className="texto-acao">
+                {estaAutenticado && cliente ? cliente.nomeCompleto.split(' ')[0] : 'Conta Atacado'}
+              </span>
             </Link>
 
             <Link to="/sacola" className="acao-cabecalho" aria-label="Abrir sacola de compras">
@@ -85,14 +103,10 @@ export function LayoutLoja() {
             <NavLink to="/catalogo" end className={({ isActive }) => (isActive ? 'ativo' : undefined)}>
               Todos os Produtos
             </NavLink>
-            {CATEGORIAS_BASE.map((categoria) => (
-              <NavLink
-                key={categoria.slug}
-                to={`/catalogo?categoria=${categoria.slug}`}
-                className={({ isActive }) => (isActive ? 'ativo' : undefined)}
-              >
+            {categoriasMenu.map((categoria) => (
+              <Link key={categoria.slug} to={`/catalogo?categoria=${categoria.slug}`}>
                 {categoria.nome}
-              </NavLink>
+              </Link>
             ))}
           </div>
         </nav>
@@ -140,7 +154,7 @@ export function LayoutLoja() {
               <Link to="/catalogo" onClick={() => setMenuAberto(false)}>
                 Catálogo Completo
               </Link>
-              {CATEGORIAS_BASE.map((categoria) => (
+              {categoriasMenu.map((categoria) => (
                 <Link
                   key={categoria.slug}
                   to={`/catalogo?categoria=${categoria.slug}`}
@@ -149,8 +163,8 @@ export function LayoutLoja() {
                   {categoria.nome}
                 </Link>
               ))}
-              <Link to="/entrar" onClick={() => setMenuAberto(false)}>
-                Entrar / Cadastro Atacado
+              <Link to={estaAutenticado ? '/minha-conta' : '/entrar'} onClick={() => setMenuAberto(false)}>
+                {estaAutenticado ? 'Minha Conta Atacado' : 'Entrar / Cadastro Atacado'}
               </Link>
               <Link to="/sacola" onClick={() => setMenuAberto(false)}>
                 Minha Sacola
@@ -185,6 +199,9 @@ export function LayoutLoja() {
                   <Link to="/catalogo?categoria=lancamentos">Lançamentos</Link>
                 </li>
                 <li>
+                  <Link to="/catalogo?categoria=ofertas">Ofertas</Link>
+                </li>
+                <li>
                   <Link to="/sacola">Minha sacola</Link>
                 </li>
               </ul>
@@ -194,7 +211,9 @@ export function LayoutLoja() {
               <h4>Atacado e Conta</h4>
               <ul>
                 <li>
-                  <Link to="/entrar">Acessar conta</Link>
+                  <Link to={estaAutenticado ? '/minha-conta' : '/entrar'}>
+                    {estaAutenticado ? 'Minha conta' : 'Acessar conta'}
+                  </Link>
                 </li>
                 <li>
                   <Link to="/cadastro">Solicitar cadastro atacado</Link>

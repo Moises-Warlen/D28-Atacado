@@ -6,7 +6,7 @@ using D28.Infraestrutura.Dependencias;
 var construtor = WebApplication.CreateBuilder(args);
 
 construtor.Services
-    .AdicionarConfiguracoesApi(construtor.Configuration)
+    .AdicionarConfiguracoesApi(construtor.Configuration, construtor.Environment)
     .AdicionarAplicacao()
     .AdicionarInfraestrutura(construtor.Configuration);
 
@@ -32,6 +32,8 @@ else
 
 app.UseCors(ConfiguracaoApi.PoliticaCorsPadrao);
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

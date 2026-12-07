@@ -44,8 +44,8 @@ O estado original do repositório foi preservado no Git na tag anotada `ponto-de
 ## Progresso das Fases
 - [x] **Fase 1 — Fundação:** estrutura DDD, solução `.sln`, projeto de testes, configuração EF Core + PostgreSQL, middlewares centralizados, Swagger/CORS/Rate Limit, frontend modular com roteamento e identidade D28.
 - [x] **Fase 2 — Banco e Domínio:** modelagem completa das 24 tabelas PostgreSQL, objetos de valor (`Dinheiro`, `Email`, `DocumentoFiscal`, `Cep`, `Telefone`, `Slug`), regras de negócio, migration inicial (`EstruturaInicialD28Atacado`), repositórios EF Core e 26 testes automatizados.
-- [ ] **Fase 3 — Loja Virtual**
-- [ ] **Fase 4 — Clientes e Segurança**
+- [x] **Fase 3 — Loja Virtual:** API de vitrine, categorias configuráveis, produtos, busca, paginação, detalhe com variações, proteção de preços atacado, `/sitemap.xml`, páginas React responsivas com logo oficial D28.
+- [x] **Fase 4 — Clientes e Segurança:** hash PBKDF2-SHA512, autenticação JWT, RBAC (`Administrador`, `Gerente`, `Operador`), cadastro PF/PJ configurável, recuperação/redefinição de senha, fluxo de aprovação e área do cliente (`/minha-conta`).
 - [ ] **Fase 5 — Compras (Carrinho, Pedido Mínimo e Checkout)**
 - [ ] **Fase 6 — Integrações (Pagamentos, Webhooks, Frete e Rastreamento)**
 - [ ] **Fase 7 — Painel Administrativo**

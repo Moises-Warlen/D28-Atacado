@@ -1,6 +1,13 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.RateLimiting;
+using D28.API.Servicos;
 using D28.Aplicacao.Configuracoes;
+using D28.Aplicacao.Contratos;
+using D28.Dominio.Enumeradores;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 namespace D28.API.Configuracoes;
@@ -11,17 +18,87 @@ public static class ConfiguracaoApi
     public const string PoliticaRateLimitGeral = "LimiteGeral";
     public const string PoliticaRateLimitAutenticacao = "LimiteAutenticacao";
 
+    public const string PoliticaCliente = "SomenteCliente";
+    public const string PoliticaAdminOperador = "AdminOperadorOuSuperior";
+    public const string PoliticaAdminGerente = "AdminGerenteOuSuperior";
+    public const string PoliticaAdminTotal = "AdminTotal";
+
     public static IServiceCollection AdicionarConfiguracoesApi(
         this IServiceCollection servicos,
-        IConfiguration configuracao)
+        IConfiguration configuracao,
+        IHostEnvironment ambiente)
     {
         servicos.Configure<OpcoesComerciais>(configuracao.GetSection(OpcoesComerciais.Secao));
-        servicos.Configure<OpcoesJwt>(configuracao.GetSection(OpcoesJwt.Secao));
+
+        var chaveJwt = configuracao["Jwt:ChaveSecreta"];
+        if (string.IsNullOrWhiteSpace(chaveJwt) || chaveJwt.Length < 32)
+        {
+            if (ambiente.IsDevelopment() || ambiente.EnvironmentName == "Testing")
+            {
+                // Chave efêmera somente em desenvolvimento/testes quando variável de ambiente não foi informada
+                chaveJwt = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    "Defina a variável de ambiente Jwt__ChaveSecreta com pelo menos 32 caracteres em produção.");
+            }
+        }
+
+        var emissor = configuracao["Jwt:Emissor"] ?? "D28.Atacado.API";
+        var audiencia = configuracao["Jwt:Audiencia"] ?? "D28.Atacado.Clientes";
+        var expiracao = int.TryParse(configuracao["Jwt:ExpiracaoMinutos"], out var min) ? min : 60;
+
+        servicos.Configure<OpcoesJwt>(opcoes =>
+        {
+            opcoes.Emissor = emissor;
+            opcoes.Audiencia = audiencia;
+            opcoes.ChaveSecreta = chaveJwt;
+            opcoes.ExpiracaoMinutos = expiracao;
+        });
+
+        servicos.AddHttpContextAccessor();
+        servicos.AddScoped<IContextoUsuarioAtual, ContextoUsuarioAtualHttp>();
+
+        servicos
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(opcoes =>
+            {
+                opcoes.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = emissor,
+                    ValidAudience = audiencia,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(chaveJwt)),
+                    ClockSkew = TimeSpan.FromSeconds(30)
+                };
+            });
+
+        servicos.AddAuthorizationBuilder()
+            .AddPolicy(PoliticaCliente, p => p.RequireClaim("tipo_usuario", "Cliente"))
+            .AddPolicy(PoliticaAdminOperador, p => p
+                .RequireClaim("tipo_usuario", "Admin")
+                .RequireRole(
+                    PerfilAdministrativo.Operador.ToString(),
+                    PerfilAdministrativo.Gerente.ToString(),
+                    PerfilAdministrativo.Administrador.ToString()))
+            .AddPolicy(PoliticaAdminGerente, p => p
+                .RequireClaim("tipo_usuario", "Admin")
+                .RequireRole(
+                    PerfilAdministrativo.Gerente.ToString(),
+                    PerfilAdministrativo.Administrador.ToString()))
+            .AddPolicy(PoliticaAdminTotal, p => p
+                .RequireClaim("tipo_usuario", "Admin")
+                .RequireRole(PerfilAdministrativo.Administrador.ToString()));
 
         servicos.AddControllers()
             .AddJsonOptions(opcoes =>
             {
                 opcoes.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+                opcoes.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
             });
 
         servicos.AddEndpointsApiExplorer();
@@ -77,7 +154,7 @@ public static class ConfiguracaoApi
 
             opcoes.AddFixedWindowLimiter(PoliticaRateLimitGeral, cfg =>
             {
-                cfg.PermitLimit = 120;
+                cfg.PermitLimit = 180;
                 cfg.Window = TimeSpan.FromMinutes(1);
                 cfg.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
                 cfg.QueueLimit = 0;
@@ -85,7 +162,7 @@ public static class ConfiguracaoApi
 
             opcoes.AddFixedWindowLimiter(PoliticaRateLimitAutenticacao, cfg =>
             {
-                cfg.PermitLimit = 15;
+                cfg.PermitLimit = 20;
                 cfg.Window = TimeSpan.FromMinutes(1);
                 cfg.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
                 cfg.QueueLimit = 0;

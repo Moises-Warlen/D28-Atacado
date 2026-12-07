@@ -2,6 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LayoutLoja } from '@/componentes/layout/LayoutLoja';
 import { LayoutAdmin } from '@/componentes/layout/LayoutAdmin';
 import { InicioPagina } from '@/paginas/loja/InicioPagina';
+import { CatalogoPagina } from '@/paginas/loja/CatalogoPagina';
+import { ProdutoDetalhePagina } from '@/paginas/loja/ProdutoDetalhePagina';
+import { EntrarPagina } from '@/paginas/loja/EntrarPagina';
+import { CadastroPagina } from '@/paginas/loja/CadastroPagina';
+import { MinhaContaPagina } from '@/paginas/loja/MinhaContaPagina';
 import { PaginaModuloEmConstrucao } from '@/paginas/loja/PaginaModuloEmConstrucao';
 import { PainelAdminPagina } from '@/paginas/admin/PainelAdminPagina';
 
@@ -11,39 +16,11 @@ export function RotasAplicacao() {
       <Routes>
         <Route path="/" element={<LayoutLoja />}>
           <Route index element={<InicioPagina />} />
-          <Route
-            path="catalogo"
-            element={
-              <PaginaModuloEmConstrucao
-                etiqueta="CATÁLOGO ATACADO"
-                titulo="Vitrine e Categorias"
-                descricao="Esta rota receberá o catálogo real integrado ao PostgreSQL, com filtros por categoria, busca, galeria de fotos e seleção de variações de cor e tamanho."
-                fasePrevista="Fase 3 — Loja Virtual"
-              />
-            }
-          />
-          <Route
-            path="entrar"
-            element={
-              <PaginaModuloEmConstrucao
-                etiqueta="ÁREA DO CLIENTE"
-                titulo="Acesso Atacado"
-                descricao="Autenticação JWT de clientes atacado, recuperação de senha e visualização de preços liberados após aprovação cadastral."
-                fasePrevista="Fase 4 — Clientes"
-              />
-            }
-          />
-          <Route
-            path="cadastro"
-            element={
-              <PaginaModuloEmConstrucao
-                etiqueta="NOVO CLIENTE ATACADO"
-                titulo="Solicitar Cadastro"
-                descricao="Formulário de cadastro com documentos configuráveis (CPF/CNPJ), endereço e envio para aprovação administrativa."
-                fasePrevista="Fase 4 — Clientes"
-              />
-            }
-          />
+          <Route path="catalogo" element={<CatalogoPagina />} />
+          <Route path="produto/:slug" element={<ProdutoDetalhePagina />} />
+          <Route path="entrar" element={<EntrarPagina />} />
+          <Route path="cadastro" element={<CadastroPagina />} />
+          <Route path="minha-conta" element={<MinhaContaPagina />} />
           <Route
             path="sacola"
             element={

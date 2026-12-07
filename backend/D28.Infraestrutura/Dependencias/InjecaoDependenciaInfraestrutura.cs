@@ -2,6 +2,7 @@ using D28.Aplicacao.Contratos;
 using D28.Dominio.Contratos;
 using D28.Infraestrutura.Persistencia;
 using D28.Infraestrutura.Persistencia.Repositorios;
+using D28.Infraestrutura.Seguranca;
 using D28.Infraestrutura.Servicos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +40,8 @@ public static class InjecaoDependenciaInfraestrutura
 
         servicos.AddSingleton<IServicoDataHora, ServicoDataHoraSistema>();
         servicos.AddScoped<IServicoSaudeBanco, ServicoSaudeBancoPostgres>();
+        servicos.AddSingleton<IServicoHashSenha, ServicoHashSenhaPbkdf2>();
+        servicos.AddSingleton<IServicoTokenJwt, ServicoTokenJwt>();
 
         return servicos;
     }
