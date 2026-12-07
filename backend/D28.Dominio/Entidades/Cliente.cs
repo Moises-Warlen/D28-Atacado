@@ -44,7 +44,8 @@ public sealed class Cliente : RaizAgregado
         string whatsApp,
         string senhaHash,
         TipoDocumentoExigido politicaDocumento = TipoDocumentoExigido.CpfOuCnpj,
-        bool consentimentoLgpd = true)
+        bool consentimentoLgpd = true,
+        bool aprovarAutomaticamente = false)
     {
         if (string.IsNullOrWhiteSpace(nomeCompleto) || nomeCompleto.Trim().Length < 3)
             throw new ExcecaoValidacaoDominio("Informe o nome completo com pelo menos 3 caracteres.");
@@ -67,7 +68,12 @@ public sealed class Cliente : RaizAgregado
         Telefone = telefoneValidado.Valor;
         WhatsApp = whatsAppValidado.Valor;
         SenhaHash = senhaHash;
-        Status = StatusCliente.AguardandoAprovacao;
+        Status = aprovarAutomaticamente ? StatusCliente.Aprovado : StatusCliente.AguardandoAprovacao;
+        if (aprovarAutomaticamente)
+        {
+            AprovadoEmUtc = DateTime.UtcNow;
+            MotivoStatus = "Aprovação automática liberada pela loja.";
+        }
         ConsentimentoLgpdEmUtc = DateTime.UtcNow;
 
         RegistrarEvento(new ClienteCadastradoEvento(Id, Email));

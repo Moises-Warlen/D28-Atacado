@@ -32,8 +32,14 @@ public sealed class ServicoPedidosPagamentos(
         var cliente = await repositorioCliente.ObterPorIdAsync(clienteId, incluirEnderecos: true, cancellationToken)
             ?? throw new ExcecaoNaoEncontrado("Cliente não encontrado.");
 
-        // 1. Apenas clientes aprovados podem comprar no atacado
-        cliente.GarantirAprovadoParaCompra();
+        var configLoja = await repositorioLoja.ObterOuCriarConfiguracaoAsync(cancellationToken);
+
+        // 1. Verifica bloqueio ou aprovação (quando aprovação prévia estiver ativa na loja)
+        if (cliente.Status == StatusCliente.Bloqueado)
+            throw new ExcecaoProibido("Sua conta está bloqueada para novas compras.", "CONTA_BLOQUEADA");
+
+        if (configLoja.ExigirAprovacaoClienteParaPrecos)
+            cliente.GarantirAprovadoParaCompra();
 
         // 2. Endereço deve pertencer ao próprio cliente
         var endereco = cliente.Enderecos.FirstOrDefault(e => e.Id == entrada.EnderecoClienteId)
@@ -46,8 +52,6 @@ public sealed class ServicoPedidosPagamentos(
 
         if (carrinho.Itens.Count == 0)
             throw new ExcecaoRegraNegocio("Adicione produtos ao carrinho antes de finalizar o pedido.", "CARRINHO_VAZIO");
-
-        var configLoja = await repositorioLoja.ObterOuCriarConfiguracaoAsync(cancellationToken);
 
         // 4. Recalcular preços e validar estoque direto no banco (impede adulteração pela requisição)
         var itensPedido = new List<ItemPedido>();

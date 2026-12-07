@@ -9,7 +9,7 @@ import { formatarMoeda } from '@/utilitarios/formatacao';
 
 export function SacolaPagina() {
   const { carrinho, carregando, atualizarQuantidade, removerItem, aplicarCupom, removerCupom } = useCarrinho();
-  const { estaAutenticado, cliente } = useAutenticacao();
+  const { estaAutenticado } = useAutenticacao();
 
   const [codigoCupom, setCodigoCupom] = useState('');
   const [cepFrete, setCepFrete] = useState('');
@@ -239,18 +239,17 @@ export function SacolaPagina() {
               <button type="button" className="botao-escuro" disabled style={{ width: '100%', opacity: 0.45, cursor: 'not-allowed', marginTop: '16px' }}>
                 FALTAM {formatarMoeda(carrinho.valorFaltanteParaMinimo)} PARA FINALIZAR
               </button>
-            ) : !estaAutenticado ? (
-              <Link to="/entrar" className="botao-escuro" style={{ width: '100%', marginTop: '16px' }}>
-                ENTRAR PARA FINALIZAR COMPRA
-              </Link>
-            ) : !cliente?.podeVisualizarPrecosAtacado ? (
-              <Link to="/minha-conta" className="botao-escuro" style={{ width: '100%', marginTop: '16px' }}>
-                CADASTRO AGUARDANDO APROVAÇÃO
-              </Link>
             ) : (
-              <Link to="/checkout" className="botao-escuro" style={{ width: '100%', marginTop: '16px' }}>
-                IR PARA O CHECKOUT
-              </Link>
+              <>
+                <Link to="/checkout" className="botao-escuro" style={{ width: '100%', marginTop: '16px' }}>
+                  FINALIZAR PEDIDO
+                </Link>
+                {!estaAutenticado && (
+                  <small style={{ display: 'block', marginTop: '8px', fontSize: '11px', color: 'var(--cor-cinza-600)', textAlign: 'center' }}>
+                    Na primeira compra você faz um cadastro rápido direto na próxima tela (sem precisar aguardar aprovação).
+                  </small>
+                )}
+              </>
             )}
           </aside>
         </div>

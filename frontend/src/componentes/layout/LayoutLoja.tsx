@@ -218,19 +218,10 @@ export function LayoutLoja() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cadastro">Solicitar cadastro atacado</Link>
+                  <Link to="/cadastro">Criar conta rápida</Link>
                 </li>
                 <li>
                   <Link to="/privacidade">Política de Privacidade (LGPD)</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="rodape-coluna">
-              <h4>Gestão</h4>
-              <ul>
-                <li>
-                  <Link to="/admin">Painel Administrativo</Link>
                 </li>
               </ul>
             </div>

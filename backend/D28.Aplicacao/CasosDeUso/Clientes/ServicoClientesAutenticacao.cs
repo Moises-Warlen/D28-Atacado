@@ -43,6 +43,7 @@ public sealed class ServicoClientesAutenticacao(
             : configLoja.DocumentoExigidoPj;
 
         var senhaHash = servicoHash.GerarHash(entrada.Senha);
+        var aprovarAutomaticamente = !configLoja.ExigirAprovacaoClienteParaPrecos;
         var cliente = new Cliente(
             entrada.NomeCompleto,
             entrada.TipoPessoa,
@@ -52,7 +53,8 @@ public sealed class ServicoClientesAutenticacao(
             entrada.WhatsApp,
             senhaHash,
             politicaDoc,
-            entrada.AceiteLgpd);
+            entrada.AceiteLgpd,
+            aprovarAutomaticamente);
 
         if (!string.IsNullOrWhiteSpace(cliente.Documento) &&
             await repositorioCliente.ExisteDocumentoAsync(cliente.Documento, cancellationToken: cancellationToken))

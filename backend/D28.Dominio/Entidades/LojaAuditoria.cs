@@ -75,7 +75,7 @@ public sealed class ConfiguracaoLoja : RaizAgregado
     {
         NomeLoja = "DZ8 Atacado",
         PedidoMinimoAtacado = Pedido.ValorMinimoAtacadoPadrao,
-        ExigirAprovacaoClienteParaPrecos = true,
+        ExigirAprovacaoClienteParaPrecos = false,
         PermitirCadastroPf = true,
         PermitirCadastroPj = true,
         DocumentoExigidoPf = TipoDocumentoExigido.ApenasCpf,

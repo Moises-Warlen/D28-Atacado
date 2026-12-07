@@ -14,7 +14,7 @@ const REGRAS_PADRAO: RegrasComerciais = {
   pedidoMinimo: 150.0,
   moeda: 'BRL',
   freteContaParaMinimo: false,
-  exigirAprovacaoClienteParaPrecos: true,
+  exigirAprovacaoClienteParaPrecos: false,
 };
 
 export const ContextoRegrasComerciais = createContext<EstadoRegrasComerciais>({

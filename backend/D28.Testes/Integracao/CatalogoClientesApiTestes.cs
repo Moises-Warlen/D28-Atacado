@@ -151,6 +151,15 @@ public sealed class FabricaApiBancoMemoria : WebApplicationFactory<Program>
 
             InicializadorBancoDados.GarantirDadosBaseAsync(db, hash, config, ambienteDesenvolvimento: true).GetAwaiter().GetResult();
 
+            // Este teste valida especificamente o modo opcional de aprovação prévia obrigatória ativado pelo administrador
+            var cfg = db.ConfiguracoesLoja.First();
+            cfg.AtualizarPoliticaCadastro(
+                exigirAprovacaoClienteParaPrecos: true,
+                cfg.PermitirCadastroPf,
+                cfg.PermitirCadastroPj,
+                cfg.DocumentoExigidoPf,
+                cfg.DocumentoExigidoPj);
+
             var perfilAdmin = db.PerfisAcesso.First(p => p.Codigo == PerfilAdministrativo.Administrador);
             var perfilOperador = db.PerfisAcesso.First(p => p.Codigo == PerfilAdministrativo.Operador);
 

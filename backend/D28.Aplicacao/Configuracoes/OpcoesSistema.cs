@@ -10,7 +10,7 @@ public sealed class OpcoesComerciais
     public string Modalidade { get; set; } = "Atacado";
     public decimal PedidoMinimo { get; set; } = Pedido.ValorMinimoAtacadoPadrao;
     public string Moeda { get; set; } = "BRL";
-    public bool ExigirAprovacaoClienteParaPrecos { get; set; } = true;
+    public bool ExigirAprovacaoClienteParaPrecos { get; set; } = false;
 }
 
 public sealed class OpcoesJwt

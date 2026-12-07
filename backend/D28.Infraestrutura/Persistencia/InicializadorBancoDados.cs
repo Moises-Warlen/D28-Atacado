@@ -17,21 +17,36 @@ public static class InicializadorBancoDados
         ILogger? registrador = null,
         CancellationToken cancellationToken = default)
     {
-        // 1. Configuração padrão da loja (sempre garantida e atualizada para DZ8 Atacado)
+        // 1. Configuração padrão da loja (DZ8 Atacado — cadastro aberto sem aprovação obrigatória por padrão)
         var configExistente = await contexto.ConfiguracoesLoja.FirstOrDefaultAsync(cancellationToken);
         if (configExistente is null)
         {
             await contexto.ConfiguracoesLoja.AddAsync(ConfiguracaoLoja.CriarPadrao(), cancellationToken);
         }
-        else if (string.Equals(configExistente.NomeLoja, "D28 Atacado", StringComparison.OrdinalIgnoreCase))
+        else
         {
-            configExistente.AtualizarInformacoesInstitucionais(
-                "DZ8 Atacado",
-                configExistente.CnpjLoja,
-                configExistente.EmailContato,
-                configExistente.TelefoneContato,
-                configExistente.WhatsAppContato,
-                configExistente.InstagramUrl);
+            if (string.Equals(configExistente.NomeLoja, "D28 Atacado", StringComparison.OrdinalIgnoreCase))
+            {
+                configExistente.AtualizarInformacoesInstitucionais(
+                    "DZ8 Atacado",
+                    configExistente.CnpjLoja,
+                    configExistente.EmailContato,
+                    configExistente.TelefoneContato,
+                    configExistente.WhatsAppContato,
+                    configExistente.InstagramUrl);
+            }
+
+            var exigirAprovacaoEnv = configuracao["RegrasComerciais:ExigirAprovacaoClienteParaPrecos"];
+            if (string.Equals(exigirAprovacaoEnv, "false", StringComparison.OrdinalIgnoreCase) &&
+                configExistente.ExigirAprovacaoClienteParaPrecos)
+            {
+                configExistente.AtualizarPoliticaCadastro(
+                    exigirAprovacaoClienteParaPrecos: false,
+                    configExistente.PermitirCadastroPf,
+                    configExistente.PermitirCadastroPj,
+                    configExistente.DocumentoExigidoPf,
+                    configExistente.DocumentoExigidoPj);
+            }
         }
 
         // 2. Perfis de acesso administrativos (RBAC)
@@ -90,34 +105,13 @@ public static class InicializadorBancoDados
             }
         }
 
-        // 4. Dados demonstrativos de catálogo (somente em desenvolvimento ou quando explicitamente habilitado)
+        // 4. Catálogo demonstrativo completo DZ8 (sempre marcado com EhDemonstrativo = true)
         var semearDemo = ambienteDesenvolvimento ||
             string.Equals(configuracao["SemearDadosDemonstrativos"], "true", StringComparison.OrdinalIgnoreCase);
 
-        if (semearDemo && !await contexto.Categorias.AnyAsync(cancellationToken))
+        if (semearDemo)
         {
-            await SemearCatalogoDemonstrativoAsync(contexto, cancellationToken);
-        }
-        else if (semearDemo)
-        {
-            // Atualiza produtos demonstrativos criados anteriormente com a grafia D28 para DZ8
-            var demosAntigos = await contexto.Produtos
-                .Where(p => p.EhDemonstrativo && p.Nome.Contains("D28"))
-                .ToListAsync(cancellationToken);
-            foreach (var prod in demosAntigos)
-            {
-                prod.AtualizarDados(
-                    prod.Nome.Replace("D28", "DZ8"),
-                    prod.Descricao.Replace("D28", "DZ8"),
-                    prod.CodigoSku,
-                    prod.CategoriaId,
-                    prod.PrecoAtacado,
-                    prod.PrecoPromocional,
-                    prod.Destaque,
-                    prod.Lancamento,
-                    prod.MaisVendido,
-                    prod.EmOferta);
-            }
+            await GarantirCatalogoDemonstrativoCompletoAsync(contexto, cancellationToken);
         }
 
         await contexto.SaveChangesAsync(cancellationToken);
@@ -150,73 +144,144 @@ public static class InicializadorBancoDados
         return novo;
     }
 
-    private static async Task SemearCatalogoDemonstrativoAsync(D28DbContext contexto, CancellationToken cancellationToken)
+    private static async Task<Categoria> GarantirCategoriaAsync(
+        D28DbContext contexto,
+        string nome,
+        string descricao,
+        int ordem,
+        CancellationToken cancellationToken)
     {
-        var catCamisetas = new Categoria("Camisetas", "Camisetas urbanas e oversized para atacado.", ordemExibicao: 1);
-        var catCalcas = new Categoria("Calças", "Calças cargo e streetwear para revenda.", ordemExibicao: 2);
-        var catBermudas = new Categoria("Bermudas", "Bermudas urbanas em sarja e moletom.", ordemExibicao: 3);
-        var catConjuntos = new Categoria("Conjuntos", "Conjuntos coordenados de alta saída.", ordemExibicao: 4);
-        var catMoletons = new Categoria("Moletons", "Moletons canguru e careca gramatura pesada.", ordemExibicao: 5);
-        var catJaquetas = new Categoria("Jaquetas", "Jaquetas corta-vento e streetwear.", ordemExibicao: 6);
-        var catAcessorios = new Categoria("Acessórios", "Bonés, shoulder bags e complementos DZ8.", ordemExibicao: 7);
+        var slug = new Dominio.ObjetosDeValor.Slug(nome).Valor;
+        var existente = await contexto.Categorias.FirstOrDefaultAsync(c => c.Slug == slug, cancellationToken);
+        if (existente is not null)
+            return existente;
 
-        await contexto.Categorias.AddRangeAsync(
-            [catCamisetas, catCalcas, catBermudas, catConjuntos, catMoletons, catJaquetas, catAcessorios],
-            cancellationToken);
+        var nova = new Categoria(nome, descricao, ordemExibicao: ordem);
+        await contexto.Categorias.AddAsync(nova, cancellationToken);
+        return nova;
+    }
 
-        var p1 = new Produto(
-            "Camiseta Oversized Heavy DZ8 (Demonstração)",
-            "Item demonstrativo de catálogo. Malha algodão fio 30.1 penteado com modelagem oversized urbana.",
-            precoAtacado: 49.90m,
-            estoque: 0,
-            codigoSku: "DEMO-CAM-001",
-            categoriaId: catCamisetas.Id,
-            ehDemonstrativo: true);
-        p1.AtualizarDados(p1.Nome, p1.Descricao, p1.CodigoSku, catCamisetas.Id, 49.90m, null, destaque: true, lancamento: true, maisVendido: true, emOferta: false);
-        p1.AdicionarVariacao("Preto", "P", 18, codigoCorHex: "#111111");
-        p1.AdicionarVariacao("Preto", "M", 25, codigoCorHex: "#111111");
-        p1.AdicionarVariacao("Preto", "G", 20, codigoCorHex: "#111111");
-        p1.AdicionarVariacao("Branco", "M", 15, codigoCorHex: "#FFFFFF");
-        p1.AdicionarVariacao("Cinza Chumbo", "G", 12, codigoCorHex: "#404040");
+    private static async Task GarantirProdutoDemoAsync(
+        D28DbContext contexto,
+        string sku,
+        string nome,
+        string descricao,
+        Guid categoriaId,
+        decimal precoAtacado,
+        decimal? precoPromocional,
+        bool destaque,
+        bool lancamento,
+        bool maisVendido,
+        bool emOferta,
+        (string Cor, string Hex, string[] Tamanhos, int EstoqueCada)[] grade,
+        CancellationToken cancellationToken)
+    {
+        if (await contexto.Produtos.AnyAsync(p => p.CodigoSku == sku, cancellationToken))
+            return;
 
-        var p2 = new Produto(
-            "Calça Cargo Streetwear DZ8 (Demonstração)",
-            "Item demonstrativo de catálogo. Sarja resistente com bolsos laterais funcionais e regulagem na barra.",
-            precoAtacado: 89.90m,
-            estoque: 0,
-            codigoSku: "DEMO-CAL-002",
-            categoriaId: catCalcas.Id,
-            ehDemonstrativo: true);
-        p2.AtualizarDados(p2.Nome, p2.Descricao, p2.CodigoSku, catCalcas.Id, 89.90m, 79.90m, destaque: true, lancamento: true, maisVendido: false, emOferta: true);
-        p2.AdicionarVariacao("Preto", "40", 14, codigoCorHex: "#111111");
-        p2.AdicionarVariacao("Preto", "42", 16, codigoCorHex: "#111111");
-        p2.AdicionarVariacao("Cinza Grafite", "42", 10, codigoCorHex: "#262626");
+        var produto = new Produto(nome, descricao, precoAtacado, 0, sku, categoriaId, ehDemonstrativo: true);
+        produto.AtualizarDados(nome, descricao, sku, categoriaId, precoAtacado, precoPromocional, destaque, lancamento, maisVendido, emOferta);
 
-        var p3 = new Produto(
-            "Moletom Canguru Essential DZ8 (Demonstração)",
-            "Item demonstrativo de catálogo. Moletom 3 cabos peluciado, capuz estruturado e acabamento premium.",
-            precoAtacado: 99.90m,
-            estoque: 0,
-            codigoSku: "DEMO-MOL-003",
-            categoriaId: catMoletons.Id,
-            ehDemonstrativo: true);
-        p3.AtualizarDados(p3.Nome, p3.Descricao, p3.CodigoSku, catMoletons.Id, 99.90m, null, destaque: true, lancamento: false, maisVendido: true, emOferta: false);
-        p3.AdicionarVariacao("Preto", "M", 12, codigoCorHex: "#111111");
-        p3.AdicionarVariacao("Preto", "G", 15, codigoCorHex: "#111111");
-        p3.AdicionarVariacao("Cinza Mescla", "GG", 8, codigoCorHex: "#A3A3A3");
+        foreach (var (cor, hex, tamanhos, estoque) in grade)
+        {
+            foreach (var tam in tamanhos)
+                produto.AdicionarVariacao(cor, tam, estoque, codigoCorHex: hex);
+        }
 
-        var p4 = new Produto(
-            "Conjunto Urban Tactel DZ8 (Demonstração)",
-            "Item demonstrativo de catálogo. Conjunto leve de alta rotatividade no atacado urbano.",
-            precoAtacado: 119.90m,
-            estoque: 0,
-            codigoSku: "DEMO-CNJ-004",
-            categoriaId: catConjuntos.Id,
-            ehDemonstrativo: true);
-        p4.AtualizarDados(p4.Nome, p4.Descricao, p4.CodigoSku, catConjuntos.Id, 119.90m, 109.90m, destaque: true, lancamento: true, maisVendido: true, emOferta: true);
-        p4.AdicionarVariacao("Preto", "M", 10, codigoCorHex: "#111111");
-        p4.AdicionarVariacao("Preto", "G", 14, codigoCorHex: "#111111");
+        await contexto.Produtos.AddAsync(produto, cancellationToken);
+    }
 
-        await contexto.Produtos.AddRangeAsync([p1, p2, p3, p4], cancellationToken);
+    private static async Task GarantirCatalogoDemonstrativoCompletoAsync(D28DbContext contexto, CancellationToken cancellationToken)
+    {
+        var catCamisetas = await GarantirCategoriaAsync(contexto, "Camisetas", "Camisetas tradicionais, oversized, dry fit e manga longa.", 1, cancellationToken);
+        var catOversized = await GarantirCategoriaAsync(contexto, "Oversized", "Modelagem oversized streetwear para revenda no atacado.", 2, cancellationToken);
+        var catFeminino = await GarantirCategoriaAsync(contexto, "Feminino", "Baby look e cropped oversized feminino atacado.", 3, cancellationToken);
+        var catPlusSize = await GarantirCategoriaAsync(contexto, "Plus Size", "Grade completa do G1 ao G5 no atacado.", 4, cancellationToken);
+        var catMoletons = await GarantirCategoriaAsync(contexto, "Moletons", "Moletons canguru e streetwear flanelados.", 5, cancellationToken);
+        var catShorts = await GarantirCategoriaAsync(contexto, "Shorts e Bermudas", "Shorts tactel, linho e bermudas urbanas.", 6, cancellationToken);
+        var catInfantil = await GarantirCategoriaAsync(contexto, "Infantil", "Linha infantil básica para atacado.", 7, cancellationToken);
+        var catAcessorios = await GarantirCategoriaAsync(contexto, "Acessórios", "Bonés, carteiras, cintos e complementos DZ8.", 8, cancellationToken);
+
+        // Atualiza eventuais nomes antigos D28 -> DZ8 em itens demonstrativos
+        var demosAntigos = await contexto.Produtos
+            .Where(p => p.EhDemonstrativo && p.Nome.Contains("D28"))
+            .ToListAsync(cancellationToken);
+        foreach (var prod in demosAntigos)
+        {
+            prod.AtualizarDados(
+                prod.Nome.Replace("D28", "DZ8"),
+                prod.Descricao.Replace("D28", "DZ8"),
+                prod.CodigoSku, prod.CategoriaId, prod.PrecoAtacado, prod.PrecoPromocional,
+                prod.Destaque, prod.Lancamento, prod.MaisVendido, prod.EmOferta);
+        }
+
+        string[] pGg = ["P", "M", "G", "GG"];
+        string[] plus = ["G1", "G2", "G3", "G4", "G5"];
+        string[] infantil = ["4", "6", "8", "10", "12"];
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-CAM-TRAD", "Camiseta Tradicional Algodão DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Camiseta básica tradicional em malha algodão leve para alta rotatividade no atacado.",
+            catCamisetas.Id, 11.90m, null, destaque: true, lancamento: false, maisVendido: true, emOferta: true,
+            [("Preto", "#111111", pGg, 30), ("Branco", "#FFFFFF", pGg, 25), ("Cinza Mescla", "#A3A3A3", pGg, 20)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-CAM-OVER", "Camiseta Oversized Street DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Modelagem oversized urbana com gola reforçada e caimento solto.",
+            catOversized.Id, 15.90m, null, destaque: true, lancamento: true, maisVendido: true, emOferta: false,
+            [("Preto", "#111111", pGg, 28), ("Branco", "#FFFFFF", pGg, 22), ("Cinza Chumbo", "#404040", pGg, 18)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-REG-OVER", "Regata Oversized Urbana DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Regata oversized com cava ampla e acabamento reforçado.",
+            catOversized.Id, 14.50m, null, destaque: true, lancamento: true, maisVendido: false, emOferta: false,
+            [("Preto", "#111111", pGg, 20), ("Branco", "#FFFFFF", pGg, 18)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-CAM-DRY", "Camiseta Dry Fit Performance DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Tecido dry fit respirável de secagem rápida, ideal para treino e dia a dia.",
+            catCamisetas.Id, 15.50m, null, destaque: false, lancamento: true, maisVendido: true, emOferta: false,
+            [("Preto", "#111111", pGg, 25), ("Cinza Grafite", "#262626", pGg, 20), ("Branco", "#FFFFFF", pGg, 15)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-FEM-BABY", "Camiseta Baby Look Essential DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Baby look feminina com corte acinturado e toque macio.",
+            catFeminino.Id, 14.90m, null, destaque: true, lancamento: false, maisVendido: true, emOferta: false,
+            [("Preto", "#111111", pGg, 22), ("Branco", "#FFFFFF", pGg, 20), ("Cinza Claro", "#D4D4D4", pGg, 16)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-FEM-CROP", "Cropped Oversized Feminino DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Cropped oversized estilo streetwear para compor grade feminina.",
+            catFeminino.Id, 13.90m, 12.90m, destaque: true, lancamento: true, maisVendido: false, emOferta: true,
+            [("Preto", "#111111", ["P", "M", "G"], 24), ("Branco", "#FFFFFF", ["P", "M", "G"], 20)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-PLUS-G1G5", "Camiseta Plus Size Premium DZ8 G1 ao G5 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Grade especial Plus Size com ótimo caimento do G1 ao G5.",
+            catPlusSize.Id, 18.90m, null, destaque: true, lancamento: false, maisVendido: true, emOferta: false,
+            [("Preto", "#111111", plus, 18), ("Branco", "#FFFFFF", plus, 15), ("Cinza Chumbo", "#404040", plus, 14)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-CAM-MLUV", "Camiseta Manga Longa Algodão / UV DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Manga longa versátil disponível para revenda o ano inteiro.",
+            catCamisetas.Id, 17.90m, null, destaque: false, lancamento: true, maisVendido: false, emOferta: false,
+            [("Preto", "#111111", pGg, 20), ("Branco", "#FFFFFF", pGg, 18), ("Cinza Grafite", "#262626", pGg, 15)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-MOL-CANG", "Moletom Canguru Adulto Heavy DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Moletom canguru com capuz, bolso frontal e interior flanelado.",
+            catMoletons.Id, 38.90m, 35.90m, destaque: true, lancamento: true, maisVendido: true, emOferta: true,
+            [("Preto", "#111111", pGg, 16), ("Cinza Mescla", "#A3A3A3", pGg, 14), ("Grafite", "#262626", pGg, 12)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-SHR-TACT", "Short Tactel Street DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Short tactel com elástico na cintura, cordão ajustável e bolsos laterais.",
+            catShorts.Id, 15.90m, null, destaque: true, lancamento: true, maisVendido: true, emOferta: false,
+            [("Preto", "#111111", pGg, 25), ("Cinza Chumbo", "#404040", pGg, 20)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-BER-LINH", "Short Linho Urban DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Short em tecido linho leve com acabamento moderno para o atacado.",
+            catShorts.Id, 17.90m, 16.90m, destaque: false, lancamento: true, maisVendido: false, emOferta: true,
+            [("Preto", "#111111", ["M", "G", "GG"], 18), ("Cinza Claro", "#D4D4D4", ["M", "G", "GG"], 16)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-INF-CAM", "Camiseta Infantil Básica DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Camiseta infantil confortável em algodão para grade infantojuvenil.",
+            catInfantil.Id, 10.50m, 9.90m, destaque: false, lancamento: false, maisVendido: false, emOferta: true,
+            [("Preto", "#111111", infantil, 20), ("Branco", "#FFFFFF", infantil, 20)], cancellationToken);
+
+        await GarantirProdutoDemoAsync(contexto, "DZ8-ACE-CINT", "Cinto Dupla Face & Carteira Kit DZ8 (Demonstração)",
+            "Item demonstrativo DZ8 Atacado. Acessório de giro rápido para aumentar o ticket médio no atacado.",
+            catAcessorios.Id, 8.90m, null, destaque: false, lancamento: false, maisVendido: true, emOferta: true,
+            [("Preto", "#111111", ["UNICO"], 40)], cancellationToken);
     }
 }

@@ -510,7 +510,7 @@ textarea {
 
 .rodape-grade {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr;
   gap: 32px;
   padding-bottom: 36px;
   border-bottom: 1px solid var(--cor-cinza-800);

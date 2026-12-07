@@ -100,6 +100,26 @@ public sealed class ClienteTestes
     }
 
     [Fact]
+    public void CadastroComAprovacaoAutomaticaDeveLiberarCompraImediatamente()
+    {
+        var cliente = new Cliente(
+            "Cliente Primeira Compra",
+            TipoPessoa.PessoaFisica,
+            CpfValido,
+            "primeira.compra@dz8.com.br",
+            "11988887777",
+            "11988887777",
+            "hash_seguro",
+            TipoDocumentoExigido.CpfOuCnpj,
+            consentimentoLgpd: true,
+            aprovarAutomaticamente: true);
+
+        Assert.Equal(StatusCliente.Aprovado, cliente.Status);
+        Assert.True(cliente.PodeVisualizarPrecosAtacado());
+        Assert.True(cliente.PodeFinalizarPedido());
+    }
+
+    [Fact]
     public void DeveExigirConsentimentoLgpdNoCadastro()
     {
         var excecao = Assert.Throws<ExcecaoRegraNegocio>(() => new Cliente(

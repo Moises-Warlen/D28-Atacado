@@ -48,7 +48,7 @@ export function InicioPagina() {
             <p>
               Peças urbanas com modelagem atual para lojistas e revendedores. Pedido mínimo de{' '}
               <strong>{formatarMoeda(pedidoMinimo, regras.moeda)}</strong> em produtos (sem frete).
-              {!estaAutenticado && ' Cadastre-se para liberar a tabela de preços de atacado.'}
+              Monte sua sacola livremente — o cadastro rápido é feito somente na primeira compra.
             </p>
 
             <div className="hero-acoes">
@@ -60,8 +60,8 @@ export function InicioPagina() {
                   MINHA CONTA ATACADO
                 </Link>
               ) : (
-                <Link to="/cadastro" className="botao-contorno-claro">
-                  SOLICITAR CADASTRO ATACADO
+                <Link to="/sacola" className="botao-contorno-claro">
+                  VER MINHA SACOLA
                 </Link>
               )}
             </div>
@@ -81,7 +81,7 @@ export function InicioPagina() {
           </div>
           <div className="beneficio-item">
             <UserCheck size={20} />
-            <span>Preços de atacado para clientes aprovados</span>
+            <span>Preços de atacado liberados na hora</span>
           </div>
           <div className="beneficio-item">
             <Truck size={20} />
@@ -149,12 +149,9 @@ export function InicioPagina() {
             </div>
           ) : (
             <div className="estado-vazio">
-              <p>
-                Nenhum produto ativo encontrado no banco no momento. Conecte a API ao PostgreSQL e
-                cadastre produtos no Painel Administrativo para exibi-los aqui.
-              </p>
-              <Link to="/admin" className="botao-escuro">
-                ACESSAR PAINEL ADMINISTRATIVO
+              <p>Nenhum produto ativo encontrado no catálogo no momento.</p>
+              <Link to="/catalogo" className="botao-escuro">
+                ATUALIZAR CATÁLOGO
               </Link>
             </div>
           )}
@@ -212,11 +209,11 @@ export function InicioPagina() {
         <strong>{formatarMoeda(pedidoMinimo, regras.moeda)}</strong>
         <p>
           O valor mínimo é calculado somente sobre os produtos escolhidos na sacola — o frete não
-          entra nesse cálculo. Clientes aprovados visualizam os preços de atacado e podem fechar
-          pedidos diretamente pela loja.
+          entra nesse cálculo. Escolha suas peças e finalize sua compra com cadastro rápido apenas
+          no primeiro pedido.
         </p>
-        <Link to={estaAutenticado ? '/catalogo' : '/cadastro'} className="botao-escuro">
-          {estaAutenticado ? 'MONTAR MEU PEDIDO' : 'CADASTRAR COMO CLIENTE ATACADO'}
+        <Link to="/catalogo" className="botao-escuro">
+          MONTAR MEU PEDIDO AGORA
         </Link>
       </section>
     </>

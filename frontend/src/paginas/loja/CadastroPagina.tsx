@@ -89,11 +89,11 @@ export function CadastroPagina() {
   return (
     <div className="conteiner secao-loja">
       <div className="formulario-caixa" style={{ maxWidth: '680px' }}>
-        <span className="etiqueta-secao">CADASTRO ATACADO DZ8</span>
-        <h1>Solicitar acesso atacado</h1>
+        <span className="etiqueta-secao">CADASTRO RÁPIDO DZ8</span>
+        <h1>Criar sua conta</h1>
         <p style={{ color: 'var(--cor-cinza-600)', fontSize: '13px', marginBottom: '20px' }}>
-          Após o envio, seu cadastro entrará em análise pela equipe DZ8. Assim que aprovado, os
-          preços de atacado e a finalização de pedidos serão liberados automaticamente.
+          Cadastro rápido e liberado na hora — você só precisa preencher uma única vez na primeira
+          compra. Nas próximas visitas basta entrar com seu e-mail e senha.
         </p>
 
         {erro && <div className="alerta-erro">{erro}</div>}
