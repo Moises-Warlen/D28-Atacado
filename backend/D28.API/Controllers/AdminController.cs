@@ -113,6 +113,14 @@ public sealed class AdminController(ServicoAdministracao servico) : ControllerBa
     public async Task<IActionResult> AdicionarImagem(Guid id, [FromBody] AdicionarImagemProdutoEntradaDto entrada, CancellationToken cancellationToken) =>
         Ok(await servico.AdicionarImagemProdutoAsync(id, entrada, cancellationToken));
 
+    [HttpPatch("produtos/{id:guid}/promocao")]
+    [Authorize(Policy = ConfiguracaoApi.PoliticaAdminGerente)]
+    public async Task<IActionResult> AtualizarPromocao(Guid id, [FromBody] AtualizarPromocaoProdutoEntradaDto entrada, CancellationToken cancellationToken)
+    {
+        await servico.AtualizarPromocaoProdutoAsync(id, entrada, cancellationToken);
+        return NoContent();
+    }
+
     // Pedidos e Rastreamento
     [HttpGet("pedidos")]
     [Authorize(Policy = ConfiguracaoApi.PoliticaAdminOperador)]
@@ -156,6 +164,14 @@ public sealed class AdminController(ServicoAdministracao servico) : ControllerBa
     {
         var id = await servico.CriarCupomAsync(entrada, cancellationToken);
         return Created($"/api/admin/cupons/{id}", new { id });
+    }
+
+    [HttpPatch("cupons/{id:guid}/desativar")]
+    [Authorize(Policy = ConfiguracaoApi.PoliticaAdminGerente)]
+    public async Task<IActionResult> DesativarCupom(Guid id, CancellationToken cancellationToken)
+    {
+        await servico.DesativarCupomAsync(id, cancellationToken);
+        return NoContent();
     }
 
     [HttpGet("fretes")]

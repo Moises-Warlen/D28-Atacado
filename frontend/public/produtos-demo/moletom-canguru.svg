@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#ECECEC"/>
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222"/>
+      <stop offset="55%" stop-color="#111"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="300" cy="700" rx="165" ry="20" fill="#000" opacity="0.1"/>
+  <!-- Capuz -->
+  <path d="M225 185 C225 105, 375 105, 375 185 C355 215, 245 215, 225 185 Z" fill="#181818" stroke="#2c2c2c" stroke-width="3"/>
+  <path d="M250 185 C255 135, 345 135, 350 185 Z" fill="#090909"/>
+  <!-- Corpo e mangas -->
+  <path d="M220 185 L145 225 L90 455 L155 470 L195 315 L195 620 L405 620 L405 315 L445 470 L510 455 L455 225 L380 185 Z" fill="url(#h)"/>
+  <!-- Punhos e barra canelada -->
+  <rect x="195" y="605" width="210" height="32" rx="4" fill="#1d1d1d"/>
+  <rect x="92" y="445" width="64" height="26" rx="4" transform="rotate(13 124 458)" fill="#1d1d1d"/>
+  <rect x="444" y="445" width="64" height="26" rx="4" transform="rotate(-13 476 458)" fill="#1d1d1d"/>
+  <!-- Bolso canguru -->
+  <path d="M235 450 L365 450 L385 555 L215 555 Z" fill="#181818" stroke="#2a2a2a" stroke-width="2.5"/>
+  <!-- Cordões -->
+  <line x1="278" y1="205" x2="275" y2="305" stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"/>
+  <line x1="322" y1="205" x2="325" y2="305" stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="758" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#737373">DZ8 ATACADO • MOLETOM</text>
+</svg>

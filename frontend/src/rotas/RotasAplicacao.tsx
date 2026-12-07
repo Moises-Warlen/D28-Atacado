@@ -12,6 +12,7 @@ import { CheckoutPagina } from '@/paginas/loja/CheckoutPagina';
 import { PoliticaPrivacidadePagina } from '@/paginas/loja/PoliticaPrivacidadePagina';
 import { PainelAdminPagina } from '@/paginas/admin/PainelAdminPagina';
 import { AdminProdutosPagina } from '@/paginas/admin/AdminProdutosPagina';
+import { AdminDescontosPagina } from '@/paginas/admin/AdminDescontosPagina';
 import { AdminClientesPagina } from '@/paginas/admin/AdminClientesPagina';
 import { AdminPedidosPagina } from '@/paginas/admin/AdminPedidosPagina';
 import { AdminConfiguracoesPagina } from '@/paginas/admin/AdminConfiguracoesPagina';
@@ -35,6 +36,7 @@ export function RotasAplicacao() {
         <Route path="/admin" element={<LayoutAdmin />}>
           <Route index element={<PainelAdminPagina />} />
           <Route path="produtos" element={<AdminProdutosPagina />} />
+          <Route path="descontos" element={<AdminDescontosPagina />} />
           <Route path="clientes" element={<AdminClientesPagina />} />
           <Route path="pedidos" element={<AdminPedidosPagina />} />
           <Route path="configuracoes" element={<AdminConfiguracoesPagina />} />

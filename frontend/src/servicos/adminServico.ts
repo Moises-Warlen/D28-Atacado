@@ -123,13 +123,91 @@ export function criarProdutoAdminApi(dados: {
   codigoSku: string;
   categoriaId?: string | null;
   precoAtacado: number;
+  precoPromocional?: number | null;
   estoque: number;
   destaque?: boolean;
   lancamento?: boolean;
+  maisVendido?: boolean;
+  emOferta?: boolean;
 }): Promise<{ id: string }> {
   return requisitarAdmin<{ id: string }>('/api/admin/produtos', {
     method: 'POST',
     body: JSON.stringify(dados),
+  });
+}
+
+export function adicionarImagemProdutoAdminApi(
+  produtoId: string,
+  url: string,
+  textoAlternativo?: string,
+  principal = true
+): Promise<{ id: string; url: string }> {
+  return requisitarAdmin<{ id: string; url: string }>(`/api/admin/produtos/${produtoId}/imagens`, {
+    method: 'POST',
+    body: JSON.stringify({ url, textoAlternativo, ordem: 0, principal }),
+  });
+}
+
+export function adicionarVariacaoProdutoAdminApi(
+  produtoId: string,
+  cor: string,
+  tamanho: string,
+  estoque: number
+): Promise<void> {
+  return requisitarAdmin<void>(`/api/admin/produtos/${produtoId}/variacoes`, {
+    method: 'POST',
+    body: JSON.stringify({ cor, tamanho, estoque }),
+  });
+}
+
+export function atualizarPromocaoProdutoAdminApi(
+  produtoId: string,
+  precoPromocional: number | null,
+  emOferta: boolean
+): Promise<void> {
+  return requisitarAdmin<void>(`/api/admin/produtos/${produtoId}/promocao`, {
+    method: 'PATCH',
+    body: JSON.stringify({ precoPromocional, emOferta }),
+  });
+}
+
+export interface CupomAdmin {
+  id: string;
+  codigo: string;
+  descricao: string;
+  tipoDesconto: 'Percentual' | 'ValorFixo';
+  valorDesconto: number;
+  valorMinimoProdutos: number;
+  limiteUsosTotal?: number | null;
+  usosAtuais: number;
+  validoDeUtc: string;
+  validoAteUtc: string;
+  ativo: boolean;
+}
+
+export function listarCuponsAdminApi(): Promise<CupomAdmin[]> {
+  return requisitarAdmin<CupomAdmin[]>('/api/admin/cupons');
+}
+
+export function criarCupomAdminApi(entrada: {
+  codigo: string;
+  descricao: string;
+  tipoDesconto: 'Percentual' | 'ValorFixo';
+  valorDesconto: number;
+  valorMinimoProdutos: number;
+  validoDeUtc: string;
+  validoAteUtc: string;
+  limiteUsosTotal?: number | null;
+}): Promise<{ id: string }> {
+  return requisitarAdmin<{ id: string }>('/api/admin/cupons', {
+    method: 'POST',
+    body: JSON.stringify(entrada),
+  });
+}
+
+export function desativarCupomAdminApi(cupomId: string): Promise<void> {
+  return requisitarAdmin<void>(`/api/admin/cupons/${cupomId}/desativar`, {
+    method: 'PATCH',
   });
 }
 

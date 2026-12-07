@@ -183,6 +183,7 @@ public static class InicializadorBancoDados
 
         var produto = new Produto(nome, descricao, precoAtacado, 0, sku, categoriaId, ehDemonstrativo: true);
         produto.AtualizarDados(nome, descricao, sku, categoriaId, precoAtacado, precoPromocional, destaque, lancamento, maisVendido, emOferta);
+        produto.AdicionarImagem(ResolverFotoDemonstrativa(sku, nome), nome, ordem: 0, principal: true);
 
         foreach (var (cor, hex, tamanhos, estoque) in grade)
         {
@@ -285,5 +286,39 @@ public static class InicializadorBancoDados
             "Item demonstrativo DZ8 Atacado. Acessório de giro rápido para aumentar o ticket médio no atacado.",
             catAcessorios.Id, 8.90m, null, destaque: false, lancamento: false, maisVendido: true, emOferta: true,
             [("Preto", "#111111", ["UNICO"], 40)], cancellationToken);
+
+        // Garante fotos demonstrativas em todos os produtos demonstrativos que ainda não possuem imagem
+        var produtosDemoSemFoto = await contexto.Produtos
+            .Include(p => p.Imagens)
+            .Where(p => p.EhDemonstrativo)
+            .ToListAsync(cancellationToken);
+
+        foreach (var prod in produtosDemoSemFoto)
+        {
+            if (prod.Imagens.Count > 0)
+                continue;
+
+            var urlFoto = ResolverFotoDemonstrativa(prod.CodigoSku, prod.Nome);
+            prod.AdicionarImagem(urlFoto, prod.Nome, ordem: 0, principal: true);
+        }
+    }
+
+    private static string ResolverFotoDemonstrativa(string sku, string nome)
+    {
+        var texto = $"{sku} {nome}".ToLowerInvariant();
+        if (texto.Contains("cropped") || texto.Contains("baby look"))
+            return "/produtos-demo/cropped-feminino.jpg";
+        if (texto.Contains("moletom") || texto.Contains("jaqueta"))
+            return "/produtos-demo/moletom-canguru.svg";
+        if (texto.Contains("short") || texto.Contains("bermuda") || texto.Contains("conjunto"))
+            return "/produtos-demo/short-tactel.svg";
+        if (texto.Contains("calca") || texto.Contains("calça") || texto.Contains("cargo"))
+            return "/produtos-demo/calca-cargo.svg";
+        if (texto.Contains("cinto") || texto.Contains("carteira") || texto.Contains("acess"))
+            return "/produtos-demo/kit-acessorios.svg";
+        if (texto.Contains("tradicional") || texto.Contains("infantil") || texto.Contains("dry"))
+            return "/produtos-demo/camiseta-tradicional.jpg";
+
+        return "/produtos-demo/camiseta-oversized.jpg";
     }
 }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#ECECEC"/>
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#262626"/>
+      <stop offset="100%" stop-color="#0b0b0b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="300" cy="640" rx="150" ry="18" fill="#000" opacity="0.1"/>
+  <!-- Cós elástico -->
+  <rect x="175" y="190" width="250" height="46" rx="6" fill="#1b1b1b" stroke="#333" stroke-width="2"/>
+  <!-- Pernas do short -->
+  <path d="M175 234 L145 555 L285 570 L300 405 L315 570 L455 555 L425 234 Z" fill="url(#s)"/>
+  <!-- Bolsos laterais -->
+  <path d="M180 265 Q205 330 175 395" fill="none" stroke="#3a3a3a" stroke-width="3"/>
+  <path d="M420 265 Q395 330 425 395" fill="none" stroke="#3a3a3a" stroke-width="3"/>
+  <!-- Cordão -->
+  <path d="M288 215 Q272 280 282 325" fill="none" stroke="#e5e5e5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M312 215 Q328 280 318 325" fill="none" stroke="#e5e5e5" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="758" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#737373">DZ8 ATACADO • SHORTS</text>
+</svg>

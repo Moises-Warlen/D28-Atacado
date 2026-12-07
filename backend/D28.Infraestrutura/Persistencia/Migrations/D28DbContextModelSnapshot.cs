@@ -25,9 +25,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Banner", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean")
@@ -93,9 +93,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Carrinho", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -135,9 +135,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Categoria", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativa")
                         .HasColumnType("boolean")
@@ -192,9 +192,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Cliente", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AprovadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -293,9 +293,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.ConfiguracaoLoja", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -383,9 +383,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Cupom", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean")
@@ -453,9 +453,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.EnderecoCliente", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -537,9 +537,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.EventoRastreamento", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -578,9 +578,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.HistoricoStatusPedido", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -625,9 +625,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.ImagemProduto", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -657,8 +657,7 @@ namespace D28.Infraestrutura.Persistencia.Migrations
 
                     b.Property<string>("Url")
                         .IsRequired()
-                        .HasMaxLength(600)
-                        .HasColumnType("character varying(600)")
+                        .HasColumnType("text")
                         .HasColumnName("url");
 
                     b.HasKey("Id");
@@ -672,9 +671,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.ItemCarrinho", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -739,9 +738,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.ItemPedido", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -807,9 +806,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.LogAuditoria", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<string>("Acao")
                         .IsRequired()
@@ -875,9 +874,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.MovimentacaoEstoque", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -932,9 +931,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Pagamento", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1024,9 +1023,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Pedido", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1120,9 +1119,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.PerfilAcesso", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1160,9 +1159,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.PermissaoPerfil", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1194,9 +1193,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Produto", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<int>("AlturaCm")
                         .HasColumnType("integer")
@@ -1314,9 +1313,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.Promocao", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativa")
                         .HasColumnType("boolean")
@@ -1373,9 +1372,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.RastreamentoEntrega", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1429,9 +1428,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.RegraFrete", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativa")
                         .HasColumnType("boolean")
@@ -1502,9 +1501,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.TransacaoPagamento", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<DateTime?>("AtualizadoEmUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1560,9 +1559,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.UsuarioAdministrativo", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean")
@@ -1620,9 +1619,9 @@ namespace D28.Infraestrutura.Persistencia.Migrations
             modelBuilder.Entity("D28.Dominio.Entidades.VariacaoProduto", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                     b.Property<bool>("Ativa")
                         .HasColumnType("boolean")

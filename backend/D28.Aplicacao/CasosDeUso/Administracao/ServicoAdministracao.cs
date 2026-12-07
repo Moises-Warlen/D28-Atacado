@@ -212,6 +212,41 @@ public sealed class ServicoAdministracao(
         return new ImagemProdutoDto(img.Id, img.Url, img.TextoAlternativo, img.Ordem, img.Principal);
     }
 
+    public async Task AtualizarPromocaoProdutoAsync(
+        Guid produtoId,
+        AtualizarPromocaoProdutoEntradaDto entrada,
+        CancellationToken cancellationToken = default)
+    {
+        var produto = await repositorioProduto.ObterPorIdAsync(produtoId, incluirRelacionamentos: false, cancellationToken)
+            ?? throw new ExcecaoNaoEncontrado("Produto não encontrado.");
+
+        produto.AtualizarDados(
+            produto.Nome,
+            produto.Descricao,
+            produto.CodigoSku,
+            produto.CategoriaId,
+            produto.PrecoAtacado,
+            entrada.PrecoPromocional,
+            produto.Destaque,
+            produto.Lancamento,
+            produto.MaisVendido,
+            entrada.EmOferta);
+
+        await AuditarAsync("PRODUTO_PROMOCAO_ATUALIZADA", nameof(Produto), produto.Id.ToString(),
+            $"Promo: {entrada.PrecoPromocional?.ToString("N2") ?? "removida"} | Oferta: {entrada.EmOferta}", cancellationToken);
+        await unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
+    }
+
+    public async Task DesativarCupomAsync(Guid cupomId, CancellationToken cancellationToken = default)
+    {
+        var cupom = await repositorioCupom.ObterPorIdAsync(cupomId, cancellationToken)
+            ?? throw new ExcecaoNaoEncontrado("Cupom não encontrado.");
+
+        cupom.Desativar();
+        await AuditarAsync("CUPOM_DESATIVADO", nameof(Cupom), cupom.Id.ToString(), cupom.Codigo, cancellationToken);
+        await unidadeDeTrabalho.SalvarAlteracoesAsync(cancellationToken);
+    }
+
     // Pedidos e Rastreamento
     public async Task<PaginaResultado<PedidoResumoDto>> ListarPedidosAdminAsync(
         FiltroPaginacao paginacao,

@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Package, Users, ShoppingCart, Settings, ArrowLeft, LogOut } from 'lucide-react';
+import { LayoutDashboard, Package, Users, ShoppingCart, Settings, ArrowLeft, LogOut, Tag } from 'lucide-react';
 import { LogoD28 } from '@/componentes/comum/LogoD28';
 import {
   CHAVE_TOKEN_ADMIN,
@@ -108,7 +108,10 @@ export function LayoutAdmin() {
               <LayoutDashboard size={16} /> Dashboard
             </NavLink>
             <NavLink to="/admin/produtos" className={({ isActive }) => (isActive ? 'ativo' : undefined)}>
-              <Package size={16} /> Produtos e Categorias
+              <Package size={16} /> Produtos e Fotos
+            </NavLink>
+            <NavLink to="/admin/descontos" className={({ isActive }) => (isActive ? 'ativo' : undefined)}>
+              <Tag size={16} /> Cupons e Descontos
             </NavLink>
             <NavLink to="/admin/clientes" className={({ isActive }) => (isActive ? 'ativo' : undefined)}>
               <Users size={16} /> Clientes Atacado

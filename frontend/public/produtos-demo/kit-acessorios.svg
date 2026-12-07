@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#ECECEC"/>
+  <ellipse cx="300" cy="610" rx="170" ry="20" fill="#000" opacity="0.1"/>
+  <!-- Carteira minimalista -->
+  <rect x="160" y="250" width="280" height="190" rx="14" fill="#121212" stroke="#2c2c2c" stroke-width="3"/>
+  <rect x="178" y="268" width="244" height="154" rx="8" fill="none" stroke="#3a3a3a" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="300" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="900" letter-spacing="6" fill="#d4d4d4">DZ8</text>
+  <!-- Cinto -->
+  <rect x="120" y="485" width="360" height="44" rx="6" fill="#1a1a1a"/>
+  <rect x="135" y="476" width="66" height="62" rx="6" fill="none" stroke="#404040" stroke-width="10"/>
+  <line x1="168" y1="507" x2="205" y2="507" stroke="#737373" stroke-width="6" stroke-linecap="round"/>
+  <text x="300" y="758" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#737373">DZ8 ATACADO • ACESSÓRIOS</text>
+</svg>

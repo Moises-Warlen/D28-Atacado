@@ -99,7 +99,7 @@ public sealed class ImagemProdutoConfiguracao : IEntityTypeConfiguration<ImagemP
 
         e.Property(x => x.Id).HasColumnName("id");
         e.Property(x => x.ProdutoId).HasColumnName("produto_id").IsRequired();
-        e.Property(x => x.Url).HasColumnName("url").HasMaxLength(600).IsRequired();
+        e.Property(x => x.Url).HasColumnName("url").HasColumnType("text").IsRequired();
         e.Property(x => x.TextoAlternativo).HasColumnName("texto_alternativo").HasMaxLength(200).IsRequired();
         e.Property(x => x.Ordem).HasColumnName("ordem").IsRequired();
         e.Property(x => x.Principal).HasColumnName("principal").IsRequired();

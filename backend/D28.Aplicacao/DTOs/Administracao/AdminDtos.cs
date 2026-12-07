@@ -52,6 +52,10 @@ public sealed record AdicionarImagemProdutoEntradaDto(
     int Ordem = 0,
     bool Principal = false);
 
+public sealed record AtualizarPromocaoProdutoEntradaDto(
+    decimal? PrecoPromocional,
+    bool EmOferta);
+
 public sealed record AlterarStatusPedidoEntradaDto(
     StatusPedido NovoStatus,
     string? Observacao);
