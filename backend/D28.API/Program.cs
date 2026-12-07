@@ -1,7 +1,9 @@
 using D28.API.Configuracoes;
 using D28.API.Middlewares;
+using D28.Aplicacao.Contratos;
 using D28.Aplicacao.Dependencias;
 using D28.Infraestrutura.Dependencias;
+using D28.Infraestrutura.Persistencia;
 
 var construtor = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,27 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Inicialização segura de perfis RBAC, configuração padrão e dados demonstrativos (somente quando banco estiver acessível)
+if (!string.Equals(app.Environment.EnvironmentName, "Testing", StringComparison.OrdinalIgnoreCase))
+{
+    using var escopo = app.Services.CreateScope();
+    var registrador = escopo.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var contexto = escopo.ServiceProvider.GetRequiredService<D28DbContext>();
+        if (await contexto.Database.CanConnectAsync())
+        {
+            var servicoHash = escopo.ServiceProvider.GetRequiredService<IServicoHashSenha>();
+            await InicializadorBancoDados.GarantirDadosBaseAsync(
+                contexto, servicoHash, app.Configuration, app.Environment.IsDevelopment(), registrador);
+        }
+    }
+    catch (Exception ex)
+    {
+        registrador.LogWarning(ex, "Inicialização automática do banco adiada (verifique ConnectionStrings:PostgreSQL e migrations).");
+    }
+}
 
 app.Run();
 

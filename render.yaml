@@ -1,0 +1,40 @@
+# Blueprint oficial Render — D28 Atacado (Backend ASP.NET Core + PostgreSQL)
+services:
+  - type: web
+    name: d28-atacado-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/saude
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__PostgreSQL
+        fromDatabase:
+          name: d28-atacado-db
+          property: connectionString
+      - key: Jwt__ChaveSecreta
+        generateValue: true
+      - key: Jwt__Emissor
+        value: D28.Atacado.API
+      - key: Jwt__Audiencia
+        value: D28.Atacado.Clientes
+      - key: Cors__OrigensPermitidas__0
+        sync: false
+      - key: Pagamento__Provedor
+        value: MercadoPago
+      - key: Pagamento__AccessToken
+        sync: false
+      - key: Pagamento__WebhookSecret
+        sync: false
+      - key: D28_ADMIN_INICIAL_EMAIL
+        sync: false
+      - key: D28_ADMIN_INICIAL_SENHA
+        sync: false
+
+databases:
+  - name: d28-atacado-db
+    databaseName: d28_atacado
+    user: d28_app
+    plan: starter

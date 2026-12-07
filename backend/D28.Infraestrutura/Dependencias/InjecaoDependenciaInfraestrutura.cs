@@ -1,5 +1,6 @@
 using D28.Aplicacao.Contratos;
 using D28.Dominio.Contratos;
+using D28.Infraestrutura.Integracoes;
 using D28.Infraestrutura.Persistencia;
 using D28.Infraestrutura.Persistencia.Repositorios;
 using D28.Infraestrutura.Seguranca;
@@ -42,6 +43,9 @@ public static class InjecaoDependenciaInfraestrutura
         servicos.AddScoped<IServicoSaudeBanco, ServicoSaudeBancoPostgres>();
         servicos.AddSingleton<IServicoHashSenha, ServicoHashSenhaPbkdf2>();
         servicos.AddSingleton<IServicoTokenJwt, ServicoTokenJwt>();
+
+        servicos.AddHttpClient<IServicoConsultaCep, ServicoConsultaCepViaCep>(c => c.Timeout = TimeSpan.FromSeconds(10));
+        servicos.AddHttpClient<IGatewayPagamento, AdaptadorGatewayPagamentoMercadoPago>(c => c.Timeout = TimeSpan.FromSeconds(20));
 
         return servicos;
     }

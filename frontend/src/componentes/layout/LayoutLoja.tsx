@@ -4,6 +4,7 @@ import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { LogoD28 } from '@/componentes/comum/LogoD28';
 import { useRegrasComerciais } from '@/hooks/useRegrasComerciais';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
+import { useCarrinho } from '@/hooks/useCarrinho';
 import { listarCategoriasApi } from '@/servicos/catalogoServico';
 import { Categoria } from '@/tipagens/catalogo';
 import { formatarMoeda } from '@/utilitarios/formatacao';
@@ -25,6 +26,7 @@ export function LayoutLoja() {
   const [categoriasApi, setCategoriasApi] = useState<Categoria[]>([]);
   const { regras } = useRegrasComerciais();
   const { estaAutenticado, cliente } = useAutenticacao();
+  const { carrinho } = useCarrinho();
   const navegar = useNavigate();
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export function LayoutLoja() {
             <Link to="/sacola" className="acao-cabecalho" aria-label="Abrir sacola de compras">
               <ShoppingBag size={19} />
               <span className="texto-acao">Sacola</span>
-              <span className="contador-sacola">0</span>
+              <span className="contador-sacola">{carrinho?.quantidadeTotalPecas ?? 0}</span>
             </Link>
           </div>
         </div>

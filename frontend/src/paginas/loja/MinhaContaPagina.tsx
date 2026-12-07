@@ -1,9 +1,12 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
 import { atualizarMeusDadosApi } from '@/servicos/clientesServico';
+import { listarMeusPedidosApi } from '@/servicos/comprasServico';
 import { StatusCliente } from '@/tipagens/clientes';
+import { PedidoResumo } from '@/tipagens/compras';
+import { formatarMoeda } from '@/utilitarios/formatacao';
 
 const ROTULO_STATUS: Record<StatusCliente, string> = {
   AguardandoAprovacao: 'Aguardando aprovação comercial',
@@ -21,6 +24,14 @@ export function MinhaContaPagina() {
   const [salvando, setSalvando] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [pedidos, setPedidos] = useState<PedidoResumo[]>([]);
+
+  useEffect(() => {
+    if (!cliente) return;
+    listarMeusPedidosApi()
+      .then(setPedidos)
+      .catch(() => setPedidos([]));
+  }, [cliente]);
 
   if (carregando) {
     return (
@@ -125,6 +136,32 @@ export function MinhaContaPagina() {
           </form>
         </section>
       </div>
+
+      <section className="admin-cartao" style={{ marginTop: '20px' }}>
+        <span>MEUS PEDIDOS ({pedidos.length})</span>
+        {pedidos.length === 0 ? (
+          <p>Você ainda não realizou pedidos na D28 Atacado.</p>
+        ) : (
+          <div className="grade-enderecos">
+            {pedidos.map((p) => (
+              <div key={p.id} className="cartao-endereco">
+                <strong>
+                  {p.numeroPedido} • {p.status}
+                </strong>
+                <p>
+                  Total: <strong>{formatarMoeda(p.valorTotal)}</strong> ({p.itens.length} item(ns))
+                </p>
+                {p.rastreamento && (
+                  <p>
+                    Rastreamento ({p.rastreamento.transportadora}):{' '}
+                    <strong>{p.rastreamento.codigoRastreamento}</strong>
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="admin-cartao" style={{ marginTop: '20px' }}>
         <span>ENDEREÇOS CADASTRADOS ({cliente.enderecos.length})</span>

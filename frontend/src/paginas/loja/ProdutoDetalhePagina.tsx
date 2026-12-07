@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Lock, PackageCheck } from 'lucide-react';
+import { ArrowLeft, Lock, PackageCheck, ShoppingBag } from 'lucide-react';
 import { obterProdutoPorSlugApi } from '@/servicos/catalogoServico';
 import { ProdutoDetalhe } from '@/tipagens/catalogo';
 import { CartaoProduto } from '@/componentes/catalogo/CartaoProduto';
 import { formatarMoeda } from '@/utilitarios/formatacao';
 import { useAutenticacao } from '@/hooks/useAutenticacao';
+import { useCarrinho } from '@/hooks/useCarrinho';
 import logoOficial from '@/recursos/logo-d28.jpeg';
 
 export function ProdutoDetalhePagina() {
   const { slug = '' } = useParams();
   const { cliente } = useAutenticacao();
+  const { adicionarItem } = useCarrinho();
 
   const [produto, setProduto] = useState<ProdutoDetalhe | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -18,6 +20,10 @@ export function ProdutoDetalhePagina() {
   const [imagemAtiva, setImagemAtiva] = useState<string | null>(null);
   const [corSelecionada, setCorSelecionada] = useState<string>('');
   const [tamanhoSelecionado, setTamanhoSelecionado] = useState<string>('');
+  const [quantidade, setQuantidade] = useState(1);
+  const [adicionando, setAdicionando] = useState(false);
+  const [feedbackSacola, setFeedbackSacola] = useState<string | null>(null);
+  const [erroSacola, setErroSacola] = useState<string | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -222,9 +228,51 @@ export function ProdutoDetalhePagina() {
           </div>
 
           {!produto.precoOcultoPorAprovacao && (
-            <Link to="/sacola" className="botao-escuro" style={{ width: '100%' }}>
-              IR PARA A SACOLA (CARRINHO PERSISTIDO NA FASE 5)
-            </Link>
+            <div className="formulario-pilha">
+              {erroSacola && <div className="alerta-erro" style={{ marginBottom: 0 }}>{erroSacola}</div>}
+              {feedbackSacola && (
+                <div className="alerta-sucesso" style={{ marginBottom: 0 }}>
+                  {feedbackSacola}{' '}
+                  <Link to="/sacola" className="link-sublinhado">
+                    Ver sacola
+                  </Link>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <input
+                  type="number"
+                  min={1}
+                  max={Math.max(1, estoqueExibido)}
+                  value={quantidade}
+                  onChange={(e) => setQuantidade(Math.max(1, Number(e.target.value) || 1))}
+                  aria-label="Quantidade de peças"
+                  style={{ width: '84px', padding: '13px 10px', border: '1px solid var(--cor-cinza-300)', textAlign: 'center' }}
+                />
+                <button
+                  type="button"
+                  className="botao-escuro"
+                  style={{ flex: 1 }}
+                  disabled={adicionando || estoqueExibido <= 0}
+                  onClick={async () => {
+                    setErroSacola(null);
+                    setFeedbackSacola(null);
+                    setAdicionando(true);
+                    try {
+                      await adicionarItem(produto.id, variacaoAtual?.id ?? null, quantidade);
+                      setFeedbackSacola(`${quantidade} unidade(s) adicionada(s) à sacola.`);
+                    } catch (ex: unknown) {
+                      setErroSacola(ex instanceof Error ? ex.message : 'Não foi possível adicionar à sacola.');
+                    } finally {
+                      setAdicionando(false);
+                    }
+                  }}
+                >
+                  <ShoppingBag size={16} />
+                  {adicionando ? 'ADICIONANDO...' : 'ADICIONAR À SACOLA'}
+                </button>
+              </div>
+            </div>
           )}
 
           <div className="descricao-produto">

@@ -1,3 +1,4 @@
+using D28.Dominio.Comum;
 using D28.Dominio.Entidades;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,5 +43,18 @@ public sealed class D28DbContext(DbContextOptions<D28DbContext> opcoes) : DbCont
     {
         base.OnModelCreating(construtorModelo);
         construtorModelo.ApplyConfigurationsFromAssembly(typeof(D28DbContext).Assembly);
+
+        // Em DDD, as entidades geram seu próprio Guid no domínio; ValueGeneratedNever garante INSERT correto para filhos adicionados a agregados rastreados.
+        foreach (var tipoEntidade in construtorModelo.Model.GetEntityTypes())
+        {
+            if (typeof(EntidadeBase).IsAssignableFrom(tipoEntidade.ClrType))
+            {
+                tipoEntidade.FindProperty(nameof(EntidadeBase.Id))?.SetValueGenerationStrategy(
+                    Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.None);
+                var propId = tipoEntidade.FindProperty(nameof(EntidadeBase.Id));
+                if (propId is not null)
+                    propId.ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.Never;
+            }
+        }
     }
 }

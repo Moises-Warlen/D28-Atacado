@@ -10,12 +10,13 @@ Plataforma completa de comércio eletrônico atacadista da **D28 Atacado**, dese
 
 ## Estrutura do Projeto
 - `backend/D28Atacado.sln`: solução .NET 8 contendo:
-  - `backend/D28.Dominio`: entidades, agregados, objetos de valor, exceções, eventos e contratos de domínio.
-  - `backend/D28.Aplicacao`: casos de uso, DTOs, opções fortemente tipadas e contratos de aplicação.
-  - `backend/D28.Infraestrutura`: `D28DbContext`, configurações EF Core (`snake_case`), repositórios, unidade de trabalho e serviços externos.
-  - `backend/D28.API`: controllers REST, middlewares centralizados (RFC 7807 `ProblemDetails`, correlação, cabeçalhos de segurança), Swagger/OpenAPI, CORS e Rate Limiting.
-  - `backend/D28.Testes`: testes automatizados unitários e de integração (xUnit).
-- `frontend/`: aplicação React + TypeScript + Vite organizada em `componentes`, `paginas`, `rotas`, `servicos`, `estados`, `hooks`, `tipagens`, `utilitarios`, `estilos` e `recursos`, com loja virtual (`/`) e painel administrativo independente (`/admin`).
+  - `backend/D28.Dominio`: entidades, agregados, objetos de valor (`Dinheiro`, `Email`, `DocumentoFiscal`, `Cep`, `Telefone`, `Slug`), exceções, eventos e contratos de domínio.
+  - `backend/D28.Aplicacao`: casos de uso (`Catalogo`, `Clientes`, `Compras`, `Administracao`, `Sistema`), DTOs, opções tipadas e contratos de serviços externos.
+  - `backend/D28.Infraestrutura`: `D28DbContext` (24 tabelas PostgreSQL), configurações EF Core (`snake_case`), migration inicial (`EstruturaInicialD28Atacado`), repositórios, segurança (PBKDF2-SHA512 + JWT) e integrações (ViaCEP + Gateway de Pagamento).
+  - `backend/D28.API`: controllers REST, middlewares centralizados (RFC 7807 `ProblemDetails`, correlação, cabeçalhos de segurança), Swagger/OpenAPI, CORS, Rate Limiting e RBAC (`Administrador`, `Gerente`, `Operador`).
+  - `backend/D28.Testes`: 28 testes automatizados unitários e de integração (xUnit).
+- `frontend/`: loja virtual responsiva (`/`) e painel administrativo independente (`/admin`) em React + TypeScript + Vite.
+- `render.yaml`, `backend/Dockerfile`, `frontend/vercel.json` e `docs/IMPLANTACAO.md`: artefatos e guia completo de publicação em produção.
 
 ## Ponto de Restauração
 O estado original do repositório foi preservado no Git na tag anotada `ponto-de-restauracao-inicial`.
@@ -24,30 +25,29 @@ O estado original do repositório foi preservado no Git na tag anotada `ponto-de
 
 ### 1. Backend
 1. Crie o banco PostgreSQL `d28_atacado`.
-2. Defina a variável de ambiente `ConnectionStrings__PostgreSQL` (veja `backend/.env.example`) — nunca versione senhas reais.
-3. Na pasta `backend`:
+2. Configure `ConnectionStrings__PostgreSQL` (veja `backend/.env.example`) e aplique a migration:
    ```powershell
-   dotnet restore D28Atacado.sln
+   cd backend
+   dotnet ef database update --project D28.Infraestrutura --startup-project D28.API
    dotnet test D28Atacado.sln
    dotnet run --project D28.API
    ```
    Swagger disponível em desenvolvimento em `/swagger`.
 
 ### 2. Frontend
-1. Opcionalmente configure `frontend/.env` a partir de `frontend/.env.example`.
-2. Na pasta `frontend`:
-   ```powershell
-   npm install
-   npm run dev
-   ```
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
 ## Progresso das Fases
-- [x] **Fase 1 — Fundação:** estrutura DDD, solução `.sln`, projeto de testes, configuração EF Core + PostgreSQL, middlewares centralizados, Swagger/CORS/Rate Limit, frontend modular com roteamento e identidade D28.
-- [x] **Fase 2 — Banco e Domínio:** modelagem completa das 24 tabelas PostgreSQL, objetos de valor (`Dinheiro`, `Email`, `DocumentoFiscal`, `Cep`, `Telefone`, `Slug`), regras de negócio, migration inicial (`EstruturaInicialD28Atacado`), repositórios EF Core e 26 testes automatizados.
-- [x] **Fase 3 — Loja Virtual:** API de vitrine, categorias configuráveis, produtos, busca, paginação, detalhe com variações, proteção de preços atacado, `/sitemap.xml`, páginas React responsivas com logo oficial D28.
-- [x] **Fase 4 — Clientes e Segurança:** hash PBKDF2-SHA512, autenticação JWT, RBAC (`Administrador`, `Gerente`, `Operador`), cadastro PF/PJ configurável, recuperação/redefinição de senha, fluxo de aprovação e área do cliente (`/minha-conta`).
-- [ ] **Fase 5 — Compras (Carrinho, Pedido Mínimo e Checkout)**
-- [ ] **Fase 6 — Integrações (Pagamentos, Webhooks, Frete e Rastreamento)**
-- [ ] **Fase 7 — Painel Administrativo**
-- [ ] **Fase 8 — Segurança, Auditoria, LGPD e Testes**
-- [ ] **Fase 9 — Publicação (Render, Vercel e PostgreSQL)**
+- [x] **Fase 1 — Fundação:** estrutura DDD, solução `.sln`, projeto de testes, EF Core + PostgreSQL, middlewares, Swagger/CORS/Rate Limit, frontend modular.
+- [x] **Fase 2 — Banco e Domínio:** 24 tabelas PostgreSQL, objetos de valor, regras de domínio, migration inicial e repositórios EF Core.
+- [x] **Fase 3 — Loja Virtual:** vitrine, categorias configuráveis, busca, paginação, detalhe com variações, proteção de preços atacado, `/sitemap.xml` e identidade visual com logo oficial D28.
+- [x] **Fase 4 — Clientes e Segurança:** hash PBKDF2-SHA512, JWT, RBAC, cadastro PF/PJ configurável, recuperação/redefinição de senha, aprovação e área do cliente.
+- [x] **Fase 5 — Compras:** carrinho persistido, barra e trava de pedido mínimo R$ 150,00 (sem frete), cupons, checkout completo e pedidos com isolamento por cliente.
+- [x] **Fase 6 — Integrações:** adaptador de gateway de pagamento (sem simulação de aprovação), webhook HMAC idempotente, consulta real ViaCEP, regras de frete configuráveis e rastreamento.
+- [x] **Fase 7 — Painel Administrativo:** área independente `/admin` com login administrativo, dashboard executivo, gestão de produtos/categorias, aprovação de clientes, pedidos/rastreamento e configurações comerciais.
+- [x] **Fase 8 — Segurança, Auditoria, LGPD e Testes:** política LGPD, logs de auditoria, proteção contra acesso a pedidos de terceiros, proteção PCI-DSS de cartão e 28 testes automatizados passando.
+- [x] **Fase 9 — Publicação:** `Dockerfile`, `render.yaml`, `frontend/vercel.json` e guia operacional em `docs/IMPLANTACAO.md`.
