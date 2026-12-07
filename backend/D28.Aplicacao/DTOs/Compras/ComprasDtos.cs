@@ -42,7 +42,9 @@ public sealed record CotacaoFreteEntradaDto(
     decimal SubtotalProdutos);
 
 public sealed record OpcaoFreteDto(
-    Guid RegraFreteId,
+    Guid? RegraFreteId,
+    string? CodigoServicoExterno,
+    string Origem,
     string Nome,
     string Modalidade,
     decimal Valor,
@@ -65,7 +67,8 @@ public sealed record CheckoutEntradaDto(
     string? TokenCartao = null,
     string? UltimosQuatroDigitosCartao = null,
     string? BandeiraCartao = null,
-    string? Observacoes = null);
+    string? Observacoes = null,
+    string? CodigoServicoFreteExterno = null);
 
 public sealed record ItemPedidoDto(
     Guid Id,

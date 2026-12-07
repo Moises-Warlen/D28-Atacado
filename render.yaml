@@ -32,6 +32,12 @@ services:
         sync: false
       - key: Pagamento__WebhookSecret
         sync: false
+      - key: Frete__CepOrigem
+        sync: false
+      - key: Frete__MelhorEnvioToken
+        sync: false
+      - key: Frete__MelhorEnvioSandbox
+        value: "false"
       - key: D28_ADMIN_INICIAL_EMAIL
         sync: false
       - key: D28_ADMIN_INICIAL_SENHA

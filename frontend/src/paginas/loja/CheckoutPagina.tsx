@@ -24,7 +24,7 @@ export function CheckoutPagina() {
   const [salvandoEndereco, setSalvandoEndereco] = useState(false);
   const [opcoesFrete, setOpcoesFrete] = useState<OpcaoFrete[]>([]);
   const [avisoFrete, setAvisoFrete] = useState<string | null>(null);
-  const [regraFreteId, setRegraFreteId] = useState<string>('');
+  const [freteSelecionadoChave, setFreteSelecionadoChave] = useState<string>('');
   const [metodoPagamento, setMetodoPagamento] = useState<MetodoPagamento>('Pix');
   const [parcelas, setParcelas] = useState(1);
   const [observacoes, setObservacoes] = useState('');
@@ -48,8 +48,12 @@ export function CheckoutPagina() {
       .then((resp) => {
         setOpcoesFrete(resp.opcoes);
         setAvisoFrete(resp.aviso ?? null);
-        if (resp.opcoes.length > 0) setRegraFreteId(resp.opcoes[0].regraFreteId);
-        else setRegraFreteId('');
+        if (resp.opcoes.length > 0) {
+          const primeira = resp.opcoes[0];
+          setFreteSelecionadoChave(primeira.regraFreteId ?? primeira.codigoServicoExterno ?? '');
+        } else {
+          setFreteSelecionadoChave('');
+        }
       })
       .catch(() => {
         setOpcoesFrete([]);
@@ -114,7 +118,9 @@ export function CheckoutPagina() {
     return <Navigate to="/sacola" replace />;
   }
 
-  const freteSelecionado = opcoesFrete.find((o) => o.regraFreteId === regraFreteId);
+  const freteSelecionado = opcoesFrete.find(
+    (o) => (o.regraFreteId ?? o.codigoServicoExterno ?? '') === freteSelecionadoChave
+  );
   const valorFrete = freteSelecionado?.valor ?? 0;
   const totalFinal = carrinho.totalComDescontoSemFrete + valorFrete;
 
@@ -130,7 +136,8 @@ export function CheckoutPagina() {
     try {
       const criado = await finalizarCheckoutApi({
         enderecoClienteId: enderecoId,
-        regraFreteId: regraFreteId || null,
+        regraFreteId: freteSelecionado?.regraFreteId ?? null,
+        codigoServicoFreteExterno: freteSelecionado?.codigoServicoExterno ?? null,
         metodoPagamento,
         parcelas: metodoPagamento === 'CartaoCredito' ? parcelas : 1,
         cupomCodigo: carrinho!.cupomCodigo ?? null,
@@ -307,23 +314,26 @@ export function CheckoutPagina() {
             </span>
             {opcoesFrete.length > 0 ? (
               <div className="formulario-pilha" style={{ marginTop: '12px' }}>
-                {opcoesFrete.map((op) => (
-                  <label key={op.regraFreteId} className="opcao-radio-cartao">
-                    <input
-                      type="radio"
-                      name="frete"
-                      checked={regraFreteId === op.regraFreteId}
-                      onChange={() => setRegraFreteId(op.regraFreteId)}
-                    />
-                    <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                      <div>
-                        <strong>{op.nome}</strong> ({op.modalidade})
-                        <p>Prazo estimado: {op.prazoEstimadoDias} dia(s) útil(eis)</p>
+                {opcoesFrete.map((op) => {
+                  const chave = op.regraFreteId ?? op.codigoServicoExterno ?? op.nome;
+                  return (
+                    <label key={chave} className="opcao-radio-cartao">
+                      <input
+                        type="radio"
+                        name="frete"
+                        checked={freteSelecionadoChave === chave}
+                        onChange={() => setFreteSelecionadoChave(chave)}
+                      />
+                      <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                        <div>
+                          <strong>{op.nome}</strong> ({op.modalidade})
+                          <p>Prazo estimado: {op.prazoEstimadoDias} dia(s) útil(eis)</p>
+                        </div>
+                        <strong>{op.freteGratis ? 'GRÁTIS' : formatarMoeda(op.valor)}</strong>
                       </div>
-                      <strong>{op.freteGratis ? 'GRÁTIS' : formatarMoeda(op.valor)}</strong>
-                    </div>
-                  </label>
-                ))}
+                    </label>
+                  );
+                })}
               </div>
             ) : (
               <p style={{ marginTop: '8px' }}>

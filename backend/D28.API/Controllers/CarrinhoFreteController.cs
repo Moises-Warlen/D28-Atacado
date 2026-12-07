@@ -68,6 +68,9 @@ public sealed class FreteController(ServicoFrete servico) : ControllerBase
     [ProducesResponseType(typeof(RespostaCotacaoFreteDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<RespostaCotacaoFreteDto>> Cotar(
         [FromBody] CotacaoFreteEntradaDto entrada,
-        CancellationToken cancellationToken) =>
-        Ok(await servico.CotarFreteAsync(entrada, cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        var chaveSessao = Request.Headers["X-Sessao-Carrinho"].FirstOrDefault();
+        return Ok(await servico.CotarFreteAsync(entrada, chaveSessao, cancellationToken));
+    }
 }

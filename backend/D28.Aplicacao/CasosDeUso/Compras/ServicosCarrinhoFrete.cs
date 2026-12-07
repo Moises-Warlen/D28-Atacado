@@ -222,7 +222,11 @@ public sealed class ServicoCarrinho(
 
 public sealed class ServicoFrete(
     IRepositorioFreteEntrega repositorioFrete,
-    IServicoConsultaCep servicoCep)
+    IRepositorioCarrinho repositorioCarrinho,
+    IRepositorioProduto repositorioProduto,
+    IServicoConsultaCep servicoCep,
+    IServicoCotacaoTransportadora cotacaoTransportadora,
+    IContextoUsuarioAtual usuarioAtual)
 {
     public async Task<EnderecoCepDto> ConsultarCepAsync(string cep, CancellationToken cancellationToken = default)
     {
@@ -235,31 +239,97 @@ public sealed class ServicoFrete(
 
     public async Task<RespostaCotacaoFreteDto> CotarFreteAsync(
         CotacaoFreteEntradaDto entrada,
+        string? chaveSessaoCarrinho = null,
         CancellationToken cancellationToken = default)
     {
         var cepLimpo = new Cep(entrada.CepDestino).Valor;
         var enderecoCep = await servicoCep.ConsultarAsync(cepLimpo, cancellationToken);
         var uf = enderecoCep?.Estado?.ToUpperInvariant();
 
-        var regras = await repositorioFrete.ListarRegrasAtivasAsync(cancellationToken);
-        var aplicaveis = regras.Where(r => RegraAplicaAoDestino(r, cepLimpo, uf)).ToList();
+        var opcoes = new List<OpcaoFreteDto>();
 
-        var opcoes = aplicaveis.Select(r =>
+        // 1. Regras configuradas pelo administrador (ex.: retirada na loja, excursão, frete fixo ou grátis)
+        var regras = await repositorioFrete.ListarRegrasAtivasAsync(cancellationToken);
+        foreach (var r in regras.Where(r => RegraAplicaAoDestino(r, cepLimpo, uf)))
         {
             var valor = r.CalcularValor(entrada.SubtotalProdutos);
-            return new OpcaoFreteDto(r.Id, r.Nome, r.Modalidade, valor, r.PrazoEstimadoDias, valor == 0m);
-        }).ToList();
+            opcoes.Add(new OpcaoFreteDto(
+                RegraFreteId: r.Id,
+                CodigoServicoExterno: null,
+                Origem: "RegraLoja",
+                Nome: r.Nome,
+                Modalidade: r.Modalidade,
+                Valor: valor,
+                PrazoEstimadoDias: r.PrazoEstimadoDias,
+                FreteGratis: valor == 0m));
+        }
+
+        // 2. Cotação em tempo real via transportadoras (Correios, J&T Express, Jadlog, etc. — Melhor Envio)
+        if (cotacaoTransportadora.CredenciaisConfiguradas)
+        {
+            var itensCotacao = await MontarItensCarrinhoParaCotacaoAsync(chaveSessaoCarrinho, entrada.SubtotalProdutos, cancellationToken);
+            var externas = await cotacaoTransportadora.CotarAsync(cepLimpo, itensCotacao, cancellationToken);
+            foreach (var ext in externas)
+            {
+                opcoes.Add(new OpcaoFreteDto(
+                    RegraFreteId: null,
+                    CodigoServicoExterno: ext.CodigoServicoExterno,
+                    Origem: "Transportadora",
+                    Nome: $"{ext.Transportadora} — {ext.NomeServico}",
+                    Modalidade: ext.Transportadora,
+                    Valor: ext.Valor,
+                    PrazoEstimadoDias: ext.PrazoEstimadoDias,
+                    FreteGratis: false));
+            }
+        }
 
         var aviso = opcoes.Count == 0
-            ? "Nenhuma modalidade de frete configurada para este destino. Cadastre regras de frete no Painel Administrativo."
+            ? "Nenhuma modalidade de frete configurada para este destino. Cadastre regras de frete no Painel Administrativo ou configure o token do Melhor Envio (Correios/J&T Express)."
             : null;
 
         return new RespostaCotacaoFreteDto(
             cepLimpo,
             enderecoCep?.Cidade,
             uf,
-            opcoes,
+            opcoes.OrderBy(o => o.Valor).ToList(),
             aviso);
+    }
+
+    private async Task<IReadOnlyList<ItemCotacaoTransportadoraDto>> MontarItensCarrinhoParaCotacaoAsync(
+        string? chaveSessaoCarrinho,
+        decimal subtotalFallback,
+        CancellationToken cancellationToken)
+    {
+        Carrinho? carrinho = null;
+        if (usuarioAtual.EstaAutenticado && usuarioAtual.TipoUsuario == "Cliente" && usuarioAtual.UsuarioId.HasValue)
+            carrinho = await repositorioCarrinho.ObterPorClienteIdAsync(usuarioAtual.UsuarioId.Value, cancellationToken);
+
+        if (carrinho is null && !string.IsNullOrWhiteSpace(chaveSessaoCarrinho))
+            carrinho = await repositorioCarrinho.ObterPorChaveSessaoAsync(chaveSessaoCarrinho, cancellationToken);
+
+        if (carrinho is null || carrinho.Itens.Count == 0)
+        {
+            return
+            [
+                new ItemCotacaoTransportadoraDto("simulacao", 25, 10, 30, 0.5m, Math.Max(150m, subtotalFallback), 1)
+            ];
+        }
+
+        var lista = new List<ItemCotacaoTransportadoraDto>(carrinho.Itens.Count);
+        foreach (var item in carrinho.Itens)
+        {
+            var prod = await repositorioProduto.ObterPorIdAsync(item.ProdutoId, incluirRelacionamentos: false, cancellationToken);
+            lista.Add(new ItemCotacaoTransportadoraDto(
+                item.ProdutoId.ToString("N")[..12],
+                prod?.LarguraCm ?? 25,
+                prod?.AlturaCm ?? 5,
+                prod?.ComprimentoCm ?? 30,
+                decimal.Round((prod?.PesoGramas ?? 300) / 1000m, 3),
+                item.PrecoUnitario,
+                item.Quantidade));
+        }
+
+        return lista;
     }
 
     private static bool RegraAplicaAoDestino(RegraFrete regra, string cepLimpo, string? uf)

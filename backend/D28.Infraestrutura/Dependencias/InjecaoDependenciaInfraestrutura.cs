@@ -49,6 +49,7 @@ public static class InjecaoDependenciaInfraestrutura
         servicos.AddSingleton<IServicoTokenJwt, ServicoTokenJwt>();
 
         servicos.AddHttpClient<IServicoConsultaCep, ServicoConsultaCepViaCep>(c => c.Timeout = TimeSpan.FromSeconds(10));
+        servicos.AddHttpClient<IServicoCotacaoTransportadora, AdaptadorMelhorEnvio>(c => c.Timeout = TimeSpan.FromSeconds(15));
         servicos.AddHttpClient<IGatewayPagamento, AdaptadorGatewayPagamentoMercadoPago>(c => c.Timeout = TimeSpan.FromSeconds(20));
 
         return servicos;

@@ -77,6 +77,7 @@ export function consultarCepApi(cep: string): Promise<EnderecoCep> {
 export function cotarFreteApi(cepDestino: string, subtotalProdutos: number): Promise<RespostaCotacaoFrete> {
   return requisitarApi<RespostaCotacaoFrete>('/api/frete/cotar', {
     method: 'POST',
+    headers: cabecalhoSessao(),
     body: JSON.stringify({ cepDestino, subtotalProdutos }),
   });
 }
@@ -84,6 +85,7 @@ export function cotarFreteApi(cepDestino: string, subtotalProdutos: number): Pro
 export interface CheckoutEntrada {
   enderecoClienteId: string;
   regraFreteId?: string | null;
+  codigoServicoFreteExterno?: string | null;
   metodoPagamento: MetodoPagamento;
   parcelas?: number;
   cupomCodigo?: string | null;

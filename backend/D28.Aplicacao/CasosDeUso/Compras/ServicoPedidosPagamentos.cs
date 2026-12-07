@@ -19,6 +19,7 @@ public sealed class ServicoPedidosPagamentos(
     IRepositorioLoja repositorioLoja,
     IUnidadeDeTrabalho unidadeDeTrabalho,
     IGatewayPagamento gatewayPagamento,
+    IServicoCotacaoTransportadora cotacaoTransportadora,
     IServicoDataHora dataHora,
     IContextoUsuarioAtual usuarioAtual)
 {
@@ -99,7 +100,7 @@ public sealed class ServicoPedidosPagamentos(
             valorDesconto = cupom.CalcularDesconto(subtotalProdutos, dataHora.AgoraUtc);
         }
 
-        // 6. Frete real configurado no painel (frete NUNCA conta para o mínimo)
+        // 6. Frete real configurado no painel ou cotado em tempo real via transportadora (frete NUNCA conta para o mínimo)
         var valorFrete = 0m;
         string? modalidadeFrete = null;
         int? prazoDias = null;
@@ -113,6 +114,26 @@ public sealed class ServicoPedidosPagamentos(
             valorFrete = regra.CalcularValor(subtotalProdutos);
             modalidadeFrete = $"{regra.Nome} ({regra.Modalidade})";
             prazoDias = regra.PrazoEstimadoDias;
+        }
+        else if (!string.IsNullOrWhiteSpace(entrada.CodigoServicoFreteExterno))
+        {
+            var itensCotacao = produtosParaBaixa.Select(x => new ItemCotacaoTransportadoraDto(
+                x.Produto.Id.ToString("N")[..12],
+                x.Produto.LarguraCm,
+                x.Produto.AlturaCm,
+                x.Produto.ComprimentoCm,
+                decimal.Round(x.Produto.PesoGramas / 1000m, 3),
+                x.Produto.ObterPrecoVigente(),
+                x.Quantidade)).ToList();
+
+            var opcoesExternas = await cotacaoTransportadora.CotarAsync(endereco.Cep, itensCotacao, cancellationToken);
+            var escolhida = opcoesExternas.FirstOrDefault(o =>
+                o.CodigoServicoExterno.Equals(entrada.CodigoServicoFreteExterno.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?? throw new ExcecaoNaoEncontrado("Serviço de transportadora selecionado não está mais disponível para este CEP.");
+
+            valorFrete = escolhida.Valor;
+            modalidadeFrete = $"{escolhida.Transportadora} — {escolhida.NomeServico}";
+            prazoDias = escolhida.PrazoEstimadoDias;
         }
 
         // 7. Criar agregado Pedido — aplica regra comercial obrigatória do pedido mínimo (R$ 150,00 sem frete)

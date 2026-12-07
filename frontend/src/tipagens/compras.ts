@@ -47,7 +47,9 @@ export interface EnderecoCep {
 }
 
 export interface OpcaoFrete {
-  regraFreteId: string;
+  regraFreteId?: string | null;
+  codigoServicoExterno?: string | null;
+  origem: 'RegraLoja' | 'Transportadora' | string;
   nome: string;
   modalidade: string;
   valor: number;

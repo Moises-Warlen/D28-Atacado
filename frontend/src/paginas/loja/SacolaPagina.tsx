@@ -219,7 +219,7 @@ export function SacolaPagina() {
                   )}
                   {cotacaoFrete.opcoes.length > 0 ? (
                     cotacaoFrete.opcoes.map((op) => (
-                      <div key={op.regraFreteId} className="linha-resumo" style={{ fontSize: '12px' }}>
+                      <div key={op.regraFreteId ?? op.codigoServicoExterno ?? op.nome} className="linha-resumo" style={{ fontSize: '12px' }}>
                         <span>
                           {op.nome} ({op.prazoEstimadoDias}d)
                         </span>

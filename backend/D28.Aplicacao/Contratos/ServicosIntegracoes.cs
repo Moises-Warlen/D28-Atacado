@@ -15,6 +15,31 @@ public interface IServicoConsultaCep
     Task<EnderecoCepDto?> ConsultarAsync(string cep, CancellationToken cancellationToken = default);
 }
 
+public sealed record ItemCotacaoTransportadoraDto(
+    string Id,
+    int LarguraCm,
+    int AlturaCm,
+    int ComprimentoCm,
+    decimal PesoKg,
+    decimal ValorSeguro,
+    int Quantidade);
+
+public sealed record OpcaoFreteTransportadoraDto(
+    string CodigoServicoExterno,
+    string Transportadora,
+    string NomeServico,
+    decimal Valor,
+    int PrazoEstimadoDias);
+
+public interface IServicoCotacaoTransportadora
+{
+    bool CredenciaisConfiguradas { get; }
+    Task<IReadOnlyList<OpcaoFreteTransportadoraDto>> CotarAsync(
+        string cepDestino,
+        IReadOnlyList<ItemCotacaoTransportadoraDto> itens,
+        CancellationToken cancellationToken = default);
+}
+
 public sealed record SolicitacaoCobrancaGateway(
     Guid PedidoId,
     string NumeroPedido,
