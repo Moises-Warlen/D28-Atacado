@@ -4,6 +4,7 @@ using D28.Aplicacao.Contratos;
 using D28.Aplicacao.Dependencias;
 using D28.Infraestrutura.Dependencias;
 using D28.Infraestrutura.Persistencia;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var construtor = WebApplication.CreateBuilder(args);
@@ -14,6 +15,14 @@ construtor.Services
     .AdicionarInfraestrutura(construtor.Configuration);
 
 var app = construtor.Build();
+
+var opcoesProxy = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+opcoesProxy.KnownNetworks.Clear();
+opcoesProxy.KnownProxies.Clear();
+app.UseForwardedHeaders(opcoesProxy);
 
 app.UseMiddleware<MiddlewareSegurancaCorrelacao>();
 app.UseMiddleware<MiddlewareTratamentoExcecoes>();
@@ -30,7 +39,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
 
 app.UseCors(ConfiguracaoApi.PoliticaCorsPadrao);

@@ -5,12 +5,14 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /api/saude
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: D28_APLICAR_MIGRATIONS_STARTUP
+        value: "true"
+      - key: SemearDadosDemonstrativos
         value: "true"
       - key: ConnectionStrings__PostgreSQL
         fromDatabase:
@@ -39,4 +41,4 @@ databases:
   - name: d28-atacado-db
     databaseName: d28_atacado
     user: d28_app
-    plan: starter
+    plan: free

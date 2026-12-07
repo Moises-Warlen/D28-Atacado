@@ -8,6 +8,7 @@ using D28.Infraestrutura.Servicos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace D28.Infraestrutura.Dependencias;
 
@@ -17,8 +18,11 @@ public static class InjecaoDependenciaInfraestrutura
         this IServiceCollection servicos,
         IConfiguration configuracao)
     {
-        var stringConexao = configuracao.GetConnectionString("PostgreSQL")
-            ?? throw new InvalidOperationException("Configure ConnectionStrings:PostgreSQL via variáveis de ambiente ou appsettings.");
+        var conexaoBruta = configuracao.GetConnectionString("PostgreSQL")
+            ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+            ?? throw new InvalidOperationException("Configure ConnectionStrings:PostgreSQL ou DATABASE_URL via variáveis de ambiente.");
+
+        var stringConexao = NormalizarStringConexaoPostgres(conexaoBruta);
 
         servicos.AddDbContext<D28DbContext>(opcoes =>
             opcoes.UseNpgsql(stringConexao, npgsql =>
@@ -48,5 +52,36 @@ public static class InjecaoDependenciaInfraestrutura
         servicos.AddHttpClient<IGatewayPagamento, AdaptadorGatewayPagamentoMercadoPago>(c => c.Timeout = TimeSpan.FromSeconds(20));
 
         return servicos;
+    }
+
+    /// <summary>
+    /// Converte URIs no formato postgres:// ou postgresql:// (padrão Render/Railway/Neon) para o formato Npgsql.
+    /// </summary>
+    public static string NormalizarStringConexaoPostgres(string conexaoBruta)
+    {
+        var texto = conexaoBruta.Trim();
+        if (!texto.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+            !texto.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+        {
+            return texto;
+        }
+
+        var uri = new Uri(texto);
+        var usuarioInfo = uri.UserInfo.Split(':', 2);
+        var usuario = Uri.UnescapeDataString(usuarioInfo[0]);
+        var senha = usuarioInfo.Length > 1 ? Uri.UnescapeDataString(usuarioInfo[1]) : string.Empty;
+        var banco = uri.AbsolutePath.TrimStart('/');
+
+        var construtor = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Database = banco,
+            Username = usuario,
+            Password = senha,
+            SslMode = SslMode.Prefer
+        };
+
+        return construtor.ConnectionString;
     }
 }

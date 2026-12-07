@@ -133,8 +133,14 @@ public static class ConfiguracaoApi
             });
         });
 
-        var origensPermitidas = configuracao.GetSection("Cors:OrigensPermitidas").Get<string[]>()
-            ?? ["http://localhost:5173", "http://127.0.0.1:5173"];
+        var origensPermitidas = (configuracao.GetSection("Cors:OrigensPermitidas").Get<string[]>() ?? [])
+            .Where(o => !string.IsNullOrWhiteSpace(o))
+            .Select(o => o.Trim().TrimEnd('/'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (origensPermitidas.Length == 0)
+            origensPermitidas = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
         servicos.AddCors(opcoes =>
         {
